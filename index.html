@@ -416,7 +416,12 @@ async function start(){
   });
 }
 try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  const had = !!navigator.serviceWorker.controller;   // có bản cũ đang chạy thì đổi bản xong tải lại một lần
+  let done = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !done) { done = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+}
 start();
 }
 </script>

@@ -7,7 +7,7 @@
 <title>Thẻ kịch bản live</title>
 <meta name="claude:search" content="Thẻ kịch bản livestream bán mỹ phẩm trên điện thoại, đọc dữ liệu từ CSV hoặc Google Sheet. Danh sách sản phẩm có ô tìm; mỗi sản phẩm mở ra như trang sản phẩm của một hãng mỹ phẩm: khối ảnh lớn, tên và dung tích, tab Học / Ôn / Trước sóng, thanh đen ở đáy với nút hành động. Giống flashcard kết hợp cheatsheet, tông cát ấm.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 /* ================= THEME "Chi chọn kỹ" (v2: cát ấm, theo mẫu trang sản phẩm mỹ phẩm) =================
    Mọi trang cho Chi dùng chung khối biến này. Đổi màu ở đây, không rải màu bên dưới. */
@@ -51,8 +51,8 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tabs button{height:var(--tap);font-size:16.5px;color:var(--mute);position:relative}
 .tabs button.on{color:var(--ink);font-weight:500}
 .tabs button.on::after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:2px;background:var(--ink)}
-.row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}
-.thumb{width:60px;height:60px;border-radius:var(--r-s);background:var(--panel);display:grid;place-items:center;overflow:hidden;font-weight:600;font-size:13px;color:var(--mute);text-align:center;line-height:1.1;padding:4px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}
+.thumb{width:56px;height:56px;border-radius:var(--r-s);background:var(--panel);display:grid;place-items:center;overflow:hidden;font-weight:600;font-size:13px;color:var(--mute);text-align:center;line-height:1.1;padding:4px}
 .thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
 .thumb:has(img){padding:0;background:#fff}
 .row b{display:block;font-weight:500;font-size:17px;line-height:1.35}
@@ -61,6 +61,22 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .st{display:block;font-size:13px;margin-top:2px}
 .st.pend{color:var(--wait)}.st.ok{color:var(--ink);font-weight:600}
 .empty{padding:28px 0;color:var(--mute)}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 0;padding-bottom:8px;border-bottom:1.5px solid var(--ink);font-size:15px;font-weight:600}
+.grp span+span{color:var(--mute);font-weight:400;font-size:14px}
+.hl-b{margin:18px 0 6px}
+.hl-b h2{font:600 clamp(40px,11vw,54px)/1.02 "Playfair Display",Georgia,serif;margin:0;letter-spacing:-.01em}
+.hl-b p{font:400 clamp(22px,6vw,28px)/1.25 "Playfair Display",Georgia,serif;margin:6px 0 0;color:var(--mute)}
+.hl-b em{color:var(--ink)}
+.hl-c{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:16px;align-items:center;width:100%;text-align:left;background:var(--panel);border-radius:var(--r);padding:18px;margin-top:14px}
+.hl-c small{display:block;color:var(--mute);font-size:14px}
+.hl-c b{display:block;font-size:clamp(24px,6.6vw,30px);line-height:1.15;font-weight:600;margin:4px 0}
+.hl-c .t>span{color:var(--mute);font-size:15px}
+.hl-c .i{width:112px;height:112px;border-radius:var(--r-s);overflow:hidden;background:#fff;display:grid;place-items:center;font-weight:600;color:var(--mute)}
+.hl-c .i img{width:100%;height:100%;object-fit:contain}
+.hl-d{display:flex;align-items:flex-end;gap:14px;margin:6px 0 4px}
+.hl-d b{font-size:clamp(96px,28vw,132px);line-height:.85;font-weight:700;letter-spacing:-.05em}
+.hl-d span{font-size:17px;line-height:1.35;color:var(--mute);padding-bottom:8px}
+
 
 /* Trang một món */
 .hero{position:relative;border-radius:var(--r);background:var(--panel);aspect-ratio:5/4;display:grid;place-items:center;overflow:hidden;margin-top:8px}
@@ -131,7 +147,7 @@ const app = $("app"), bar = $("bar"), barIn = $("barIn");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clean = s => String(s ?? "").replace(/\u00a0/g, " ").replace(/\r/g, "").trim();
 const isWait = s => { const t = clean(s); return !t || /^\[/.test(t) || /^(chờ|cho|tbd|todo|\?+|-+)$/i.test(t); };
-const show = s => isWait(s) ? `<span class="wait">${esc(clean(s).replace(/^\[|\]$/g, "") || "chờ")}</span>` : esc(clean(s));
+const show = s => isWait(s) ? `<span class="wait">${esc(clean(s).replace(/^\[|\]$/g, "") || "chưa có")}</span>` : esc(clean(s));
 const W = h => `<div class="wrap">${h}</div>`;
 
 /* ======================= Parser chịu lỗi =======================
@@ -199,7 +215,7 @@ function parse(values){
 const imgOk = u => /^(https:\/\/|img\/|\.\/)/.test(u);
 
 /* ======================= Giao diện ======================= */
-let DATA = [], cur = null, mode = "hoc", cards = [], ci = 0, shown = false, q = "", filter = "co", stamp = "";
+let DATA = [], cur = null, mode = "hoc", cards = [], ci = 0, shown = false, q = "", stamp = "";
 function setBar(label, value, btn, act, small){
   bar.hidden = false;
   barIn.innerHTML = `<div><small>${esc(label)}</small><strong class="${small ? "s" : ""}">${esc(value)}</strong></div>${btn ? `<button class="go" id="go">${esc(btn)}</button>` : ""}`;
@@ -207,27 +223,48 @@ function setBar(label, value, btn, act, small){
 }
 const thumb = p => imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${esc(p.nhan || p.ten.slice(0, 2))}">` : esc(p.nhan || p.ten.slice(0, 2));
 
+/* Kiểu tiêu đề màn danh sách: "a" chữ to, "b" lời chào chữ có chân, "c" thẻ món sắp quay, "d" con số lớn */
+const HEAD = new URLSearchParams(location.search).get("h") || "a";
+function dayKey(ngay){
+  const m = String(ngay).match(/^(\d{2})\/(\d{2})$/); if (!m) return Infinity;
+  const now = new Date(), t = new Date(now.getFullYear(), m[2] - 1, +m[1]);
+  if (t - now < -180 * 864e5) t.setFullYear(t.getFullYear() + 1);
+  else if (t - now > 185 * 864e5) t.setFullYear(t.getFullYear() - 1);
+  return t.getTime();
+}
+function nextUp(){
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return [...DATA].filter(p => dayKey(p.ngay) >= today.getTime()).sort((a, b) => dayKey(a.ngay) - dayKey(b.ngay))[0];
+}
+function headline(){
+  const has = DATA.filter(p => p.status !== "none").length, nx = nextUp();
+  if (HEAD === "b") return `<div class="hl-b"><h2>Chào Chi,</h2><p>${nx ? `sắp quay <em>${esc(nx.ten)}</em>` : "hôm nay ôn món nào?"}</p></div>`;
+  if (HEAD === "c" && nx) return `<button class="hl-c" data-id="${nx.id}"><span class="t"><small>Sắp quay · ${esc(nx.ngay)}</small><b>${esc(nx.ten)}</b><span>${esc(nx.nhan)}</span></span><span class="i">${thumb(nx)}</span></button>`;
+  if (HEAD === "d") return `<div class="hl-d"><b>${DATA.length}</b><span>món<br>${has} đã có kịch bản</span></div>`;
+  return `<div class="hello"><h2>Thẻ kịch bản</h2></div>`;
+}
 function list(){
   cur = null; window.scrollTo(0, 0);
   const has = DATA.filter(p => p.status !== "none").length;
   app.innerHTML = W(`<div class="top"><span></span><h1>Chi chọn kỹ</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
-    <div class="hello"><h2>Thẻ kịch bản</h2><p>Chọn kỹ, dùng hợp${stamp ? " · " + esc(stamp) : ""}</p></div>
+    ${headline()}
     <input id="s" type="search" placeholder="Tìm món hoặc nhãn" value="${esc(q)}" aria-label="Tìm món" autocomplete="off">
-    <div class="tabs"><button data-f="co" class="${filter === "co" ? "on" : ""}">Có kịch bản</button><button data-f="all" class="${filter === "all" ? "on" : ""}">Cả ${DATA.length} món</button></div>
     <div id="rows"></div>`);
   $("rl").onclick = reload;
   $("s").oninput = e => { q = e.target.value; rows(); };
-  app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { filter = b.dataset.f; list(); });
+  app.querySelectorAll(".hl-c").forEach(b => b.onclick = () => open(b.dataset.id));
   rows();
-  setBar("Có kịch bản", `${has} / ${DATA.length} món`, "Tải lại", reload);
+  setBar("Đã soạn kịch bản", `${has} / ${DATA.length} món`, "Tải lại", reload);
 }
 function rows(){
   const k = norm(q);
-  const L = DATA.filter(p => (filter === "all" || p.status !== "none") && norm(p.ten + " " + p.nhan).includes(k));
-  const st = { ok:'<span class="st ok">đủ</span>', pend:'<span class="st pend">còn chờ</span>', none:'<span class="st">chưa có</span>' };
-  $("rows").innerHTML = L.length ? L.map(p => `<button class="row" data-id="${p.id}"><span class="thumb">${thumb(p)}</span>
-      <span><b>${esc(p.ten)}</b><small>${esc([p.nhan, p.dung].filter(Boolean).join(" · "))}</small></span>
-      <span class="side">${p.ngay ? "quay " + esc(p.ngay) : ""}${st[p.status]}</span></button>`).join("")
+  const L = DATA.filter(p => norm(p.ten + " " + p.nhan).includes(k)).sort((a, b) => dayKey(a.ngay) - dayKey(b.ngay));
+  const groups = new Map();   // nhãn theo ngày quay sớm nhất
+  L.forEach(p => { const g = p.nhan || "Khác"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); });
+  const st = { ok:'<span class="st ok">xong</span>', pend:'<span class="st pend">đang soạn</span>', none:"" };
+  $("rows").innerHTML = L.length ? [...groups].map(([g, ps]) => `<h3 class="grp"><span>${esc(g)}</span><span>${ps.length} món</span></h3>`
+      + ps.map(p => `<button class="row" data-id="${p.id}"><span class="thumb">${thumb(p)}</span><b>${esc(p.ten)}</b>
+        <span class="side">${esc(p.ngay)}${st[p.status]}</span></button>`).join("")).join("")
     : `<p class="empty">Không có món nào khớp.</p>`;
   $("rows").querySelectorAll(".row").forEach(b => b.onclick = () => open(b.dataset.id));
 }

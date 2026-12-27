@@ -99,11 +99,11 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 
 
 /* Trang một món */
-.hero{position:relative;border-radius:var(--r);background:var(--panel);aspect-ratio:5/4;display:grid;place-items:center;overflow:hidden;margin-top:8px}
+.hero{position:relative;border-radius:var(--r);background:var(--panel);height:clamp(150px,26vh,220px);display:grid;place-items:center;overflow:hidden;margin-top:8px}
 .hero img{width:100%;height:100%;object-fit:contain;background:#fff}
-.bottle{position:relative;width:34%;height:70%;margin-top:9%;background:var(--bottle);border-radius:20px 20px 16px 16px;display:grid;place-items:center;align-content:center;gap:6px;color:#f4ead9;text-align:center;padding:12px;box-shadow:inset -10px 0 0 rgb(0 0 0/.12)}
+.bottle{position:relative;width:auto;aspect-ratio:1/1.6;height:68%;margin-top:9%;background:var(--bottle);border-radius:20px 20px 16px 16px;display:grid;place-items:center;align-content:center;gap:6px;color:#f4ead9;text-align:center;padding:12px;box-shadow:inset -10px 0 0 rgb(0 0 0/.12)}
 .bottle::before{content:"";position:absolute;top:-18%;left:24%;right:24%;height:20%;background:#141210;border-radius:8px 8px 2px 2px}
-.bottle b{font-size:clamp(15px,4.6vw,22px);letter-spacing:.06em;font-weight:600;word-break:break-word}
+.bottle b{font-size:clamp(11px,3.3vw,15px);letter-spacing:.04em;font-weight:600;word-break:keep-all;overflow-wrap:normal;line-height:1.2}
 .bottle span{font-size:12px;opacity:.8}
 .name{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:baseline;margin-top:22px}
 .name h2{font-size:clamp(23px,6.2vw,27px);line-height:1.25;font-weight:500;margin:0;letter-spacing:-.015em}

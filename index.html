@@ -74,7 +74,11 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tabs button{height:var(--tap);font-size:16.5px;color:var(--mute);position:relative}
 .tabs button.on{color:var(--ink);font-weight:500}
 .tabs button.on::after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:2px;background:var(--ink)}
-.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;align-items:center;border-bottom:1px solid var(--line)}
+.open{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 0}
+.bm{width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}
+.bm[aria-pressed="true"]{color:var(--ink)}
+.bm svg,.circ svg{width:22px;height:22px}
 .thumb{width:56px;height:56px;border-radius:var(--r-s);background:var(--panel);display:grid;place-items:center;overflow:hidden;font-weight:600;font-size:13px;color:var(--mute);text-align:center;line-height:1.1;padding:4px}
 .thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
 .thumb:has(img){padding:0;background:#fff}
@@ -84,7 +88,13 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .st{display:block;font-size:13px;margin-top:2px}
 .st.pend{color:var(--wait)}.st.ok{color:var(--ink);font-weight:600}
 .empty{padding:28px 0;color:var(--mute)}
-.grp{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ink);font-size:15px;font-weight:500}
+.grp{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:500;text-align:left}
+.grp[aria-expanded="true"]{border-bottom-color:var(--ink)}
+.grp .chev{display:inline-block;margin-left:10px;transition:transform .15s;color:var(--mute)}
+.grp[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.grp.saved{margin-top:8px;cursor:default}
+.groups{margin-top:14px}
+.grp + .row,.grp + .open{margin-top:2px}
 .grp span+span{color:var(--mute);font-weight:400;font-size:14px}
 
 
@@ -181,7 +191,9 @@ const FIELDS = [ // thứ tự = độ ưu tiên; mỗi cột chỉ gán cho m�
   ["deY",  ["de y", "luu y khi quay", "khi quay"]],
   ["hoi",  ["hoi", "cau hoi", "q&a", "faq"]],
   ["ngay", ["ngay quay", "ngay"]],
-  ["dung", ["dung tich", "phan loai", "size", "quy cach"]],
+  ["loai", ["phan loai", "bien the", "mau sac"]],
+  ["ma",   ["ma shopee", "item id"]],
+  ["dung", ["dung tich", "size", "quy cach"]],
   ["mota", ["mo ta", "tagline", "slogan"]],
   ["anh",  ["anh", "hinh", "image", "photo"]],
   ["nhan", ["nhan", "thuong hieu", "brand"]],
@@ -223,7 +235,7 @@ function parse(values){
     const diemBan = dbKeys.map(k => Object.fromEntries(STEP.map(([s]) => [s, db[k][s] === undefined ? "" : clean(r[db[k][s]])])))
       .filter(d => Object.values(d).some(Boolean));
     const p = { id: "m" + n, ten: get(r, "mon"), nhan: get(r, "nhan"), ngay: dateText(get(r, "ngay")), dung: get(r, "dung"),
-      mota: get(r, "mota"), anh: get(r, "anh"), diemBan, hoi: pairs(get(r, "hoi")), mua: get(r, "mua"), khop: get(r, "khop"),
+      mota: get(r, "mota"), anh: get(r, "anh"), loai: get(r, "loai"), diemBan, hoi: pairs(get(r, "hoi")), mua: get(r, "mua"), khop: get(r, "khop"),
       cam: items(get(r, "cam")), song: items(get(r, "song")), deY: items(get(r, "deY")) };
     const all = [...diemBan.flatMap(Object.values), ...p.hoi.flatMap(x => [x.q, x.a]), p.mua, p.khop, ...p.cam, ...p.song];
     p.status = !all.some(x => !isWait(x)) ? "none" : (all.some(isWait) || diemBan.length < 2) ? "pend" : "ok";
@@ -231,6 +243,7 @@ function parse(values){
   });
 }
 const imgOk = u => /^(https:\/\/|img\/|\.\/)/.test(u);
+const small = u => /^https:\/\/cf\.shopee\.vn\/file\/[^./?#]+$/.test(u) ? u + "_tn" : u;   // ảnh Shopee thu nhỏ (~30KB)
 
 /* ======================= Giao diện ======================= */
 let DATA = [], cur = null, mode = "hoc", cards = [], ci = 0, shown = false, q = "", stamp = "";
@@ -242,7 +255,7 @@ function setBar(label, value, btn, act, small){   // thanh đáy ở màn một 
   $("bbk").onclick = goBack;
   if (btn) $("go").onclick = act;
 }
-const thumb = p => imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${esc(p.nhan || p.ten.slice(0, 2))}">` : esc(p.nhan || p.ten.slice(0, 2));
+const thumb = p => imgOk(p.anh) ? `<img src="${esc(small(p.anh))}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${esc(p.nhan || p.ten.slice(0, 2))}">` : esc(p.nhan || p.ten.slice(0, 2));
 
 function list(){
   cur = null; window.scrollTo(0, 0);
@@ -255,19 +268,36 @@ function list(){
   rows();
   bar.hidden = true;
 }
+const store = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const BM = new Set(store("kb-bm", []));       // món đã lưu (giữ trong máy, theo nhãn + tên)
+const OPEN = new Set(store("kb-open", []));   // nhóm nhãn đang mở
+const bmKey = p => norm((p.nhan || "") + "|" + p.ten);
+const bmIcon = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
+function toggleBm(p){ const k = bmKey(p); BM.has(k) ? BM.delete(k) : BM.add(k); keep("kb-bm", [...BM]); return BM.has(k); }
 function rows(){
-  const k = norm(q);
+  const k = norm(q), searching = !!k;
   const az = (x, y) => x.localeCompare(y, "vi", { sensitivity: "base" });
   const L = DATA.filter(p => norm(p.ten + " " + p.nhan).includes(k))
     .sort((a, b) => az(a.nhan || "Khác", b.nhan || "Khác") || az(a.ten, b.ten));
   const groups = new Map();   // nhãn A→Z, món trong nhãn A→Z
   L.forEach(p => { const g = p.nhan || "Khác"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); });
+  const saved = L.filter(p => BM.has(bmKey(p)));
   const st = { ok:'<span class="st ok">xong</span>', pend:'<span class="st pend">đang soạn</span>', none:"" };
-  $("rows").innerHTML = L.length ? [...groups].map(([g, ps]) => `<h3 class="grp"><span>${esc(g)}</span><span>${ps.length} món</span></h3>`
-      + ps.map(p => `<button class="row" data-id="${p.id}"><span class="thumb">${thumb(p)}</span><b>${esc(p.ten)}</b>
-        <span class="side">${esc(p.ngay)}${st[p.status]}</span></button>`).join("")).join("")
-    : `<p class="empty">Không có món nào khớp.</p>`;
-  $("rows").querySelectorAll(".row").forEach(b => b.onclick = () => open(b.dataset.id));
+  const row = p => { const on = BM.has(bmKey(p)); return `<div class="row"><button class="open" data-id="${p.id}"><span class="thumb">${thumb(p)}</span><b>${esc(p.ten)}</b>
+      <span class="side">${esc(p.ngay)}${st[p.status]}</span></button><button class="bm" data-id="${p.id}" aria-pressed="${on}" aria-label="${on ? "Bỏ lưu" : "Lưu"} ${esc(p.ten)}">${bmIcon(on)}</button></div>`; };
+  $("rows").innerHTML = !L.length ? `<p class="empty">Không có món nào khớp.</p>`
+    : (saved.length ? `<div class="grp saved" aria-expanded="true"><span>Đã lưu</span><span>${saved.length} món</span></div>${saved.map(row).join("")}` : "")
+      + `<div class="groups">` + [...groups].map(([g, ps]) => {
+          const open = searching || OPEN.has(g);
+          return `<button class="grp" data-g="${esc(g)}" aria-expanded="${open}"><span>${esc(g)}</span><span>${ps.length} món<span class="chev">›</span></span></button>${open ? ps.map(row).join("") : ""}`;
+        }).join("") + `</div>`;
+  $("rows").querySelectorAll(".open").forEach(b => b.onclick = () => open(b.dataset.id));
+  $("rows").querySelectorAll(".bm").forEach(b => b.onclick = () => { const p = DATA.find(x => x.id === b.dataset.id); if (p) { toggleBm(p); rows(); } });
+  $("rows").querySelectorAll("button.grp").forEach(b => b.onclick = () => {
+    if (searching) return;
+    const g = b.dataset.g; OPEN.has(g) ? OPEN.delete(g) : OPEN.add(g); keep("kb-open", [...OPEN]); rows();
+  });
 }
 
 function open(id){
@@ -283,13 +313,15 @@ addEventListener("popstate", e => {
 function render(){
   const p = cur;
   const hero = imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="${esc(p.ten)}" onerror="this.remove()">` : "";
-  app.innerHTML = W(`<div class="top"><span></span><h1>${esc(p.nhan || "Kịch bản")}</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
+  const on = BM.has(bmKey(p));
+  app.innerHTML = W(`<div class="top"><span></span><h1>${esc(p.nhan || "Kịch bản")}</h1><button class="circ" id="bmd" aria-pressed="${on}" aria-label="${on ? "Bỏ lưu" : "Lưu"} món này">${bmIcon(on)}</button></div>
     ${mode === "hoc" ? `<div class="hero">${hero || `<div class="bottle"><b>${esc((p.nhan || p.ten).toUpperCase())}</b><span>${esc(p.dung)}</span></div>`}</div>` : ""}
     <div class="name${mode === "hoc" ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
     <p class="tag">${esc(p.mota || [p.nhan, p.ngay && "quay " + p.ngay].filter(Boolean).join(" · "))}</p>
+    ${p.loai ? `<p class="tag">Phân loại: ${esc(p.loai)}</p>` : ""}
     ${p.status === "none" ? "" : `<div class="tabs">${[["hoc","Học"],["on","Ôn"],["song","Trước sóng"]].map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>`}
     <div id="pane"></div>`);
-  $("rl").onclick = reload;
+  $("bmd").onclick = () => { const on = toggleBm(p); const b = $("bmd"); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", (on ? "Bỏ lưu" : "Lưu") + " món này"); b.innerHTML = bmIcon(on); toast(on ? "Đã lưu món này" : "Đã bỏ lưu"); };
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
   if (p.status === "none") { setBar(); return; }
   ({ hoc, on, song })[mode]();

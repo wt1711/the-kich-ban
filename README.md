@@ -22,6 +22,14 @@ Mỗi món một dòng. Trang đọc dữ liệu kiểu "dễ tính", để sử
 - **Ô trống**, hoặc bắt đầu bằng `[`, hoặc chỉ ghi `chờ` / `?` / `-`, hiện nền vàng ("chưa có").
 - **Cột không bắt buộc:** `Dung tích` (hiện cạnh tên), `Mô tả ngắn` (dòng dưới tên), `Ảnh` (link `https://…` hoặc file `img/…` trong repo; không có thì hiện chai minh họa).
 
+- **Cột không bắt buộc khác:** `Phân loại` (màu, tông, dung tích khác; hiện trong trang món), `Mã Shopee` (lưu để tra, không hiện).
+- **Ảnh Shopee:** link `cf.shopee.vn/file/…` được tự đổi sang bản thu nhỏ (`_tn`, ~30KB) trong danh sách; trang món dùng ảnh gốc.
+
+## Trang chủ
+
+- Nhóm theo nhãn, mặc định thu gọn; chạm tên nhãn để mở hoặc đóng. Gõ tìm thì tự mở các nhóm có món khớp.
+- Nút lưu (biểu tượng dải ruy băng) ở mỗi dòng và trong trang món. Món đã lưu hiện ở nhóm "Đã lưu" trên cùng. Danh sách lưu và các nhóm đang mở được giữ trong máy (localStorage), không theo Sheet, mỗi điện thoại một danh sách riêng.
+
 Nhận cột nào thì xem `FIELDS` và `STEP` trong `index.html`.
 
 **Sửa ở đâu:** sửa trong tab "Kịch bản" của Sheet, bấm ↻ trên trang là thấy ngay. Code Apps Script nằm trong Sheet (Extensions › Apps Script › `kichban`); sửa code đó thì phải Deploy › Manage deployments › cập nhật phiên bản. `data/kich-ban.csv` chỉ là bản dự phòng, chụp ngày 27/12; muốn làm mới thì tải tab về dạng CSV và thay file.

@@ -3,277 +3,309 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <title>Thẻ kịch bản live</title>
-<meta name="claude:search" content="Thẻ kịch bản livestream bán mỹ phẩm trên điện thoại, đọc từ một Google Sheet. Danh sách sản phẩm có ô tìm và tiến độ; mỗi sản phẩm có ba chế độ ở thanh dưới: Học (kịch bản theo hai điểm bán, từng bước), Ôn (thẻ hỏi đáp chạm hoặc vuốt), Trước sóng (từ khóa chữ to). Giống flashcard kết hợp cheatsheet, tông hồng đậm.">
+<meta name="claude:search" content="Thẻ kịch bản livestream bán mỹ phẩm trên điện thoại, đọc dữ liệu từ CSV hoặc Google Sheet. Danh sách sản phẩm có ô tìm; mỗi sản phẩm mở ra như trang sản phẩm của một hãng mỹ phẩm: khối ảnh lớn, tên và dung tích, tab Học / Ôn / Trước sóng, thanh đen ở đáy với nút hành động. Giống flashcard kết hợp cheatsheet, tông cát ấm.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
-/* ================= THEME "Chi chọn kỹ" =================
-   Mọi trang cho Chi dùng chung khối biến này. Sửa ở đây, không sửa màu rải rác bên dưới. */
+/* ================= THEME "Chi chọn kỹ" (v2: cát ấm, theo mẫu trang sản phẩm mỹ phẩm) =================
+   Mọi trang cho Chi dùng chung khối biến này. Đổi màu ở đây, không rải màu bên dưới. */
 :root{color-scheme:light dark;
-  --berry:light-dark(#8c1d40,#e46a8c);      /* màu chính: thanh đầu, nút chính, số bước */
-  --berry-ink:light-dark(#fff,#1a0f13);     /* chữ trên nền berry */
-  --blush:light-dark(#fbe7eb,#2b1a20);      /* nền thẻ, khối phụ */
-  --bg:light-dark(#fffdfc,#140c0f);         /* nền trang */
-  --ink:light-dark(#2a1419,#f7eaee);        /* chữ chính */
-  --mute:light-dark(#7e6268,#b9a1a8);       /* chữ phụ */
-  --line:light-dark(#f0d6dc,#3a262d);       /* viền */
-  --wait:light-dark(#9a6412,#e8b765);       /* phần "chờ" */
-  --wait-bg:light-dark(#fff1d9,#33260f);
+  --bg:light-dark(#eedfc8,#1b1712);       /* nền cát */
+  --panel:light-dark(#e4d0b2,#262019);    /* khối ảnh, thẻ ôn */
+  --ink:light-dark(#141210,#f3eadc);      /* chữ chính */
+  --mute:light-dark(#6e6253,#a99b87);     /* chữ phụ */
+  --line:light-dark(#d3bf9f,#3b3229);     /* gạch, viền */
+  --bar:light-dark(#111,#f3eadc);         /* thanh đáy */
+  --bar-ink:light-dark(#fff,#141210);
+  --pill:light-dark(#fff,#332b22);        /* nút tròn, nút trên thanh đáy */
+  --pill-ink:light-dark(#141210,#f3eadc);
+  --bottle:light-dark(#4a3326,#5a4030);   /* chai minh họa khi chưa có ảnh */
+  --wait:light-dark(#8a5a12,#e5b866);     /* phần "chờ" */
+  --wait-bg:light-dark(#f6e6bd,#3a2e17);
   --font:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,sans-serif;
-  --r:16px; --r-s:10px; --gap:16px; --tap:48px}
+  --r:22px; --r-s:14px; --gap:20px; --tap:48px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-/* ======================================================= */
+/* ===================================================================================================== */
 
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--font);overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
-.pad{padding-left:max(var(--gap),env(safe-area-inset-left));padding-right:max(var(--gap),env(safe-area-inset-right))}
-.wrap{max-width:680px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(var(--gap),env(safe-area-inset-left));padding-right:max(var(--gap),env(safe-area-inset-right))}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 
-/* Thanh đầu */
-header{background:var(--berry);color:var(--berry-ink);padding-top:max(18px,env(safe-area-inset-top));padding-bottom:18px}
-h1{font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.01em}
-.brand{font-size:14px;opacity:.85;margin:0 0 6px}
-.prog{margin-top:16px}
-.prog-t{display:flex;justify-content:space-between;font-size:14px;opacity:.9}
-.prog-b{height:8px;border-radius:99px;background:rgb(255 255 255/.22);margin-top:6px;overflow:hidden}
-.prog-b i{display:block;height:100%;background:var(--berry-ink);border-radius:99px}
-#s{width:100%;margin-top:14px;height:var(--tap);padding:0 16px;border:0;border-radius:var(--r-s);font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
-.back{color:var(--berry-ink);font-size:15px;min-height:40px;padding:0;opacity:.9}
-.dhead h1{font-size:clamp(26px,7vw,34px)}
-.meta-h{font-size:14px;opacity:.85;margin-top:4px}
-
-/* Bộ lọc */
-.chips{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
-.chip{height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;font-weight:500}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Thanh trên */
+.top{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);align-items:center;gap:10px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:8px}
+.top h1{font-size:19px;font-weight:500;text-align:center;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.circ{width:var(--tap);height:var(--tap);border-radius:50%;background:var(--pill);color:var(--pill-ink);display:grid;place-items:center;font-size:20px}
 
 /* Danh sách */
-main{padding-top:12px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);min-height:64px}
-.item b{display:block;font-weight:600;font-size:17px;line-height:1.35}
-.item small{color:var(--mute);font-size:14px}
-.dot{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap}
-.dot.ok{background:var(--berry);color:var(--berry-ink)}
-.dot.pend{background:var(--wait-bg);color:var(--wait)}
-.dot.none{color:var(--mute)}
-.foot{color:var(--mute);font-size:14px;margin-top:18px}
-.refresh{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font-size:14px;margin-top:10px}
+.hello{margin:14px 0 4px}
+.hello h2{font-size:clamp(32px,9vw,42px);line-height:1.05;font-weight:600;margin:0;letter-spacing:-.02em}
+.hello p{color:var(--mute);margin:6px 0 0}
+#s{width:100%;height:var(--tap);margin-top:18px;padding:0 20px;border:0;border-radius:99px;background:var(--pill);color:var(--pill-ink);font:inherit;font-size:16px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--line);margin-top:18px}
+.tabs button{height:var(--tap);font-size:16.5px;color:var(--mute);position:relative}
+.tabs button.on{color:var(--ink);font-weight:500}
+.tabs button.on::after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:2px;background:var(--ink)}
+.row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}
+.thumb{width:60px;height:60px;border-radius:var(--r-s);background:var(--panel);display:grid;place-items:center;overflow:hidden;font-weight:600;font-size:13px;color:var(--mute);text-align:center;line-height:1.1;padding:4px}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.row b{display:block;font-weight:500;font-size:17px;line-height:1.35}
+.row small{color:var(--mute);font-size:14px}
+.side{text-align:right;font-size:14px;color:var(--mute);white-space:nowrap}
+.st{display:block;font-size:13px;margin-top:2px}
+.st.pend{color:var(--wait)}.st.ok{color:var(--ink);font-weight:600}
+.empty{padding:28px 0;color:var(--mute)}
 
-/* Học */
-.sp{background:var(--blush);border-radius:var(--r);padding:18px 18px 8px;margin:16px 0}
-.sp-n{font-size:14px;font-weight:600;color:var(--berry)}
-.sp h2{font-size:21px;line-height:1.25;margin:2px 0 10px;font-weight:800}
+/* Trang một món */
+.hero{position:relative;border-radius:var(--r);background:var(--panel);aspect-ratio:5/4;display:grid;place-items:center;overflow:hidden;margin-top:8px}
+.hero img{width:100%;height:100%;object-fit:cover}
+.bottle{position:relative;width:34%;height:70%;margin-top:9%;background:var(--bottle);border-radius:20px 20px 16px 16px;display:grid;place-items:center;align-content:center;gap:6px;color:#f4ead9;text-align:center;padding:12px;box-shadow:inset -10px 0 0 rgb(0 0 0/.12)}
+.bottle::before{content:"";position:absolute;top:-18%;left:24%;right:24%;height:20%;background:#141210;border-radius:8px 8px 2px 2px}
+.bottle b{font-size:clamp(15px,4.6vw,22px);letter-spacing:.06em;font-weight:600;word-break:break-word}
+.bottle span{font-size:12px;opacity:.8}
+.name{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:baseline;margin-top:22px}
+.name h2{font-size:clamp(27px,7.6vw,34px);line-height:1.15;font-weight:600;margin:0;letter-spacing:-.015em}
+.name span{font-size:20px;font-weight:500;white-space:nowrap}
+.name.tight{margin-top:6px}
+.tag{color:var(--mute);margin:6px 0 0}
+
+.db{padding:18px 0 4px}
+.db-k{color:var(--mute);font-size:14px}
+.db h3{font-size:21px;line-height:1.3;font-weight:600;margin:2px 0 6px}
 .steps{list-style:none;margin:0;padding:0}
-.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:10px 0;position:relative}
-.steps li:not(:last-child)::after{content:"";position:absolute;left:15px;top:44px;bottom:-6px;width:2px;background:var(--line)}
-.num{width:32px;height:32px;border-radius:50%;background:var(--berry);color:var(--berry-ink);display:grid;place-items:center;font-weight:800;font-size:15px}
-.lab{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.steps .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:600}
+.lab{display:block;font-size:13.5px;color:var(--mute)}
 .wait{color:var(--wait);background:var(--wait-bg);border-radius:6px;padding:1px 6px;font-style:italic}
-h3{font-size:18px;font-weight:800;margin:26px 0 8px}
-.qa{padding:12px 0;border-bottom:1px solid var(--line)}
-.qa .q{font-weight:600}
-.plain{margin:0}
-.no{background:var(--wait-bg);border-radius:var(--r);padding:12px 16px 12px 34px;margin:0}
-.no li,.ul li{margin:4px 0}
-.ul{padding-left:20px;margin:0}
+h4{font-size:18px;font-weight:600;margin:28px 0 6px}
+.qa{padding:12px 0;border-top:1px solid var(--line)}
+.qa .q{font-weight:500}
+.txt{margin:0}
+.no{margin:0;padding:12px 16px 12px 32px;background:var(--wait-bg);border-radius:var(--r-s)}
+.no li,.ul li{margin:3px 0}.ul{margin:0;padding-left:20px}
 
-/* Ôn */
-.flash{display:flex;flex-direction:column;justify-content:center;width:100%;min-height:52vh;text-align:left;background:var(--blush);border-radius:22px;padding:28px 22px;margin-top:16px;touch-action:pan-y}
-.fk{font-size:14px;font-weight:600;color:var(--berry)}
-.fq{font-size:clamp(21px,5.6vw,26px);font-weight:800;line-height:1.3;margin-top:6px}
-.fa{margin-top:18px;padding-top:16px;border-top:2px dashed var(--line);font-size:18px}
-.hint{color:var(--mute);font-size:14px;margin-top:22px}
-.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.ctl button{height:52px;border-radius:14px;border:1px solid var(--line);font-weight:600}
-.ctl .main{background:var(--berry);color:var(--berry-ink);border-color:var(--berry)}
-.pips{display:flex;gap:4px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-.pips i{width:7px;height:7px;border-radius:50%;background:var(--line)}.pips i.on{background:var(--berry)}
+.card{display:flex;flex-direction:column;justify-content:center;width:100%;min-height:50vh;text-align:left;background:var(--panel);border-radius:var(--r);padding:28px 22px;margin-top:20px;touch-action:pan-y}
+.card .k{color:var(--mute);font-size:14px}
+.card .q{font-size:clamp(22px,6vw,27px);line-height:1.3;font-weight:600;margin-top:6px}
+.card .a{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:18px}
+.card .h{color:var(--mute);font-size:14px;margin-top:22px}
+.links{display:flex;justify-content:space-between;margin-top:12px}
+.links button{height:44px;color:var(--mute);font-size:15px;text-decoration:underline;text-underline-offset:4px}
 
-/* Trước sóng */
-.kw{list-style:none;margin:16px 0 0;padding:0;counter-reset:k}
-.kw li{counter-increment:k;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font-size:clamp(24px,7vw,32px);font-weight:800;line-height:1.2}
-.kw li::before{content:counter(k);color:var(--berry)}
-.stop{background:var(--berry);color:var(--berry-ink);border-radius:var(--r);padding:16px 18px;margin-top:18px;font-size:19px;font-weight:600;line-height:1.4}
-.stop span{display:block;font-size:13px;opacity:.85;font-weight:500}
+.kw{list-style:none;margin:12px 0 0;padding:0;counter-reset:k}
+.kw li{counter-increment:k;display:grid;grid-template-columns:38px minmax(0,1fr);align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font-size:clamp(24px,7vw,31px);line-height:1.2;font-weight:600}
+.kw li::before{content:counter(k);color:var(--mute);font-size:.7em}
 
-/* Thanh dưới */
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:9}
-nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-nav button{height:62px;font-size:15px;font-weight:600;color:var(--mute);position:relative}
-nav button.on{color:var(--berry)}
-nav button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--berry)}
-nav[hidden]{display:none}
-
-.msg{background:var(--blush);border-radius:var(--r);padding:18px;margin-top:16px}
-.msg .btn{margin-top:14px;height:var(--tap);padding:0 18px;border-radius:12px;background:var(--berry);color:var(--berry-ink);font-weight:600}
-@media (prefers-reduced-motion:no-preference){.flash{transition:transform .15s}}
+/* Thanh đáy */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);color:var(--bar-ink);padding-top:14px;padding-bottom:max(14px,env(safe-area-inset-bottom));z-index:9}
+.bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.bar small{display:block;font-size:14px;opacity:.75}
+.bar strong{display:block;font-size:24px;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bar strong.s{font-size:16px;font-weight:500}
+.bar .go{height:56px;padding:0 28px;border-radius:99px;background:var(--pill);color:var(--pill-ink);font-size:17px;font-weight:500;white-space:nowrap}
+.msg{background:var(--panel);border-radius:var(--r-s);padding:18px;margin-top:18px}
 </style>
 </head>
 <body>
-<header id="hd" class="pad"><div class="wrap"><p class="brand">Chi chọn kỹ · Chọn kỹ, dùng hợp</p><h1>Thẻ kịch bản</h1></div></header>
-<main id="app" class="pad"><div class="wrap"><div class="msg">Đang đọc tab "Kịch bản" trong Google Sheet…</div></div></main>
-<nav id="nav" hidden><div class="wrap">
-  <button data-m="hoc">Học</button><button data-m="on">Ôn</button><button data-m="song">Trước sóng</button>
-</div></nav>
+<main id="app"><div class="wrap"><div class="msg">Đang tải kịch bản…</div></div></main>
+<div class="bar" id="bar" hidden><div class="wrap" id="barIn"></div></div>
 <script>
 {
-/* Nguồn dữ liệu (trang chỉ đọc và hiển thị):
-   - Mở trong claude.ai: đọc tab "Kịch bản" của Sheet qua connector Google Sheets của người xem.
-   - Mở ở nơi khác (GitHub Pages): đọc CSV. CSV_URL là link "Xuất bản lên web" dạng CSV của tab "Kịch bản";
-     để trống thì đọc file data/kich-ban.csv trong repo. */
+/* ======================= Nguồn dữ liệu (trang chỉ đọc và hiển thị) =======================
+   - Trong claude.ai: đọc tab "Kịch bản" của Sheet qua connector Google Sheets của người xem.
+   - Nơi khác (GitHub Pages): đọc CSV_URL (link "Xuất bản lên web" dạng CSV của tab "Kịch bản"),
+     để trống thì đọc data/kich-ban.csv trong repo. */
 const SHEET = "1wXTG_-k3MtHiOfGAmNXMtdoxpzqHqXLTD0CL0H9rZiw";
-const RANGE = "Kịch bản!A1:U200";
+const RANGE = "Kịch bản!A1:Z300";
 const SERVER = "Google Sheets", TOOL = "get_values";
 const CSV_URL = "";
 
 const $ = id => document.getElementById(id);
-const hd = $("hd"), app = $("app"), nav = $("nav");
+const app = $("app"), bar = $("bar"), barIn = $("barIn");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const isWait = s => !String(s ?? "").trim() || /^\s*\[/.test(s);
-const show = s => isWait(s) ? `<span class="wait">${esc(String(s ?? "").trim().replace(/^\[|\]$/g, "") || "chờ")}</span>` : esc(s);
-const lines = s => String(s ?? "").split("\n").map(x => x.trim()).filter(Boolean);
-const W = html => `<div class="wrap">${html}</div>`;
+const clean = s => String(s ?? "").replace(/\u00a0/g, " ").replace(/\r/g, "").trim();
+const isWait = s => { const t = clean(s); return !t || /^\[/.test(t) || /^(chờ|cho|tbd|todo|\?+|-+)$/i.test(t); };
+const show = s => isWait(s) ? `<span class="wait">${esc(clean(s).replace(/^\[|\]$/g, "") || "chờ")}</span>` : esc(clean(s));
+const W = h => `<div class="wrap">${h}</div>`;
 
-let DATA = [], cur = null, mode = "hoc", cards = [], ci = 0, shown = false, q = "", filter = "co", stamp = "";
+/* ======================= Parser chịu lỗi =======================
+   - Tiêu đề cột: bỏ dấu, không phân biệt hoa thường, thừa khoảng trắng hay dấu gạch đều được.
+   - Điểm bán: mọi cột dạng "ĐB<số> …" hoặc "Điểm bán <số> …", bao nhiêu điểm bán cũng được.
+   - Cột lạ bị bỏ qua; cột thiếu coi như trống (hiện "chờ"), trang không vỡ. */
+const norm = s => clean(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/[–—:_()]/g, " ").replace(/\s+/g, " ").trim();
+const FIELDS = [ // thứ tự = độ ưu tiên; mỗi cột chỉ gán cho một trường
+  ["cam",  ["khong duoc", "cam noi", "khong noi"]],
+  ["khop", ["ai khong", "khong hop"]],
+  ["mua",  ["neu chi", "mua mot", "chi mua"]],
+  ["song", ["truoc song", "tu khoa"]],
+  ["deY",  ["de y", "luu y khi quay", "khi quay"]],
+  ["hoi",  ["hoi", "cau hoi", "q&a", "faq"]],
+  ["ngay", ["ngay quay", "ngay"]],
+  ["dung", ["dung tich", "phan loai", "size", "quy cach"]],
+  ["mota", ["mo ta", "tagline", "slogan"]],
+  ["anh",  ["anh", "hinh", "image", "photo"]],
+  ["nhan", ["nhan", "thuong hieu", "brand"]],
+  ["mon",  ["mon", "san pham", "ten mon", "ten san pham"]],
+];
+const STEP = [["ten", ["ten", "tieu de"]], ["dau", ["diem dau", "dau", "noi dau"]], ["kd", ["khuech dai"]],
+              ["giu", ["giu"]], ["xem", ["cho xem", "thu", "demo", "giai quyet"]], ["vs", ["vi sao", "ly do", "tai sao"]]];
 
-/* ---------- Parser: một dòng Sheet = một món; cột nhận theo chữ đầu của tiêu đề ---------- */
-const STEPS = [["ten","tên"],["dau","điểm đau"],["kd","khuếch đại"],["giu","giữ người xem"],["xem","cho xem"],["vs","vì sao"]];
-const dateText = v => {
-  if (!/^\d{5}$/.test(String(v))) return String(v ?? "");
-  const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5);
-  return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-};
+function mapHeader(head){
+  const map = {}, db = {};
+  head.forEach((h, i) => {
+    const n = norm(h); if (!n) return;
+    const m = n.match(/^(?:db|diem ban)\s*(\d+)\s*-?\s*(.*)$/);
+    if (m) { const step = STEP.find(([, al]) => al.some(a => m[2].startsWith(a))); if (step) ((db[m[1]] ??= {})[step[0]] ??= i); return; }
+    const f = FIELDS.find(([key, al]) => !(key in map) && al.some(a => n === a || n.startsWith(a + " ")));
+    if (f) map[f[0]] = i;
+  });
+  return { map, db };
+}
+const items = s => clean(s).split(/\n|;|•/).map(x => x.replace(/^\s*(?:[-–•*]|\d+[.)])\s+/, "").trim()).filter(Boolean);
+const pairs = s => clean(s).split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+  if (l.includes("|")) { const [q, ...a] = l.split("|"); return { q: q.trim(), a: a.join("|").trim() }; }
+  const k = l.indexOf("?"); return k > 0 ? { q: l.slice(0, k + 1).trim(), a: l.slice(k + 1).replace(/^[\s:–-]+/, "").trim() } : { q: l, a: "" };
+});
+function dateText(v){
+  const t = clean(v); if (!t) return "";
+  if (/^\d{5}$/.test(t)) { const d = new Date(Date.UTC(1899, 11, 30) + t * 864e5); return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`; }
+  let m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[3].padStart(2, "0")}/${m[2].padStart(2, "0")}`;
+  m = t.match(/(\d{1,2})\/(\d{1,2})/); return m ? `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}` : t;
+}
 function parse(values){
-  const [head = [], ...rows] = values || [];
-  const col = name => head.findIndex(h => String(h).trim().startsWith(name));
-  const at = (r, name) => { const i = col(name); return i < 0 ? "" : String(r[i] ?? "").trim(); };
-  return rows.filter(r => at(r, "Món")).map((r, n) => {
-    const diemBan = [1, 2].map(k => Object.fromEntries(STEPS.map(([key, h]) => [key, at(r, `ĐB${k} ${h}`)])))
-      .filter(d => STEPS.some(([key]) => d[key]));
-    const p = {
-      id: "m" + n, ten: at(r, "Món"), nhan: at(r, "Nhãn"), ngay: dateText(at(r, "Ngày quay")), diemBan,
-      hoi: lines(at(r, "Hỏi")).map(l => { const [a, ...b] = l.split("|"); return { q: a.trim(), a: b.join("|").trim() }; }),
-      mua: at(r, "Nếu chỉ"), khop: at(r, "Ai không"),
-      cam: lines(at(r, "Không được")), song: lines(at(r, "Trước sóng")), deY: lines(at(r, "Để ý"))
-    };
+  const rows = (values || []).filter(r => Array.isArray(r));
+  const hi = rows.findIndex(r => r.some(c => ["mon", "san pham"].some(a => norm(c).startsWith(a))));
+  if (hi < 0) throw new Error('Không thấy cột "Món" ở dòng tiêu đề.');
+  const { map, db } = mapHeader(rows[hi]);
+  const get = (r, k) => map[k] === undefined ? "" : clean(r[map[k]]);
+  const dbKeys = Object.keys(db).sort((a, b) => a - b);
+  return rows.slice(hi + 1).filter(r => get(r, "mon")).map((r, n) => {
+    const diemBan = dbKeys.map(k => Object.fromEntries(STEP.map(([s]) => [s, db[k][s] === undefined ? "" : clean(r[db[k][s]])])))
+      .filter(d => Object.values(d).some(Boolean));
+    const p = { id: "m" + n, ten: get(r, "mon"), nhan: get(r, "nhan"), ngay: dateText(get(r, "ngay")), dung: get(r, "dung"),
+      mota: get(r, "mota"), anh: get(r, "anh"), diemBan, hoi: pairs(get(r, "hoi")), mua: get(r, "mua"), khop: get(r, "khop"),
+      cam: items(get(r, "cam")), song: items(get(r, "song")), deY: items(get(r, "deY")) };
     const all = [...diemBan.flatMap(Object.values), ...p.hoi.flatMap(x => [x.q, x.a]), p.mua, p.khop, ...p.cam, ...p.song];
-    p.status = !all.some(x => x && !isWait(x)) ? "none" : (all.some(isWait) || diemBan.length < 2) ? "pend" : "ok";
+    p.status = !all.some(x => !isWait(x)) ? "none" : (all.some(isWait) || diemBan.length < 2) ? "pend" : "ok";
     return p;
   });
 }
+const imgOk = u => /^(https:\/\/|img\/|\.\/)/.test(u);
 
-/* ---------- Danh sách ---------- */
+/* ======================= Giao diện ======================= */
+let DATA = [], cur = null, mode = "hoc", cards = [], ci = 0, shown = false, q = "", filter = "co", stamp = "";
+function setBar(label, value, btn, act, small){
+  bar.hidden = false;
+  barIn.innerHTML = `<div><small>${esc(label)}</small><strong class="${small ? "s" : ""}">${esc(value)}</strong></div>${btn ? `<button class="go" id="go">${esc(btn)}</button>` : ""}`;
+  if (btn) $("go").onclick = act;
+}
+const thumb = p => imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${esc(p.nhan || p.ten.slice(0, 2))}">` : esc(p.nhan || p.ten.slice(0, 2));
+
 function list(){
-  cur = null; nav.hidden = true;
-  const has = DATA.filter(p => p.status !== "none").length, pct = DATA.length ? Math.round(has / DATA.length * 100) : 0;
-  hd.innerHTML = W(`<p class="brand">Chi chọn kỹ · Chọn kỹ, dùng hợp</p><h1>Thẻ kịch bản</h1>
-    <div class="prog"><div class="prog-t"><span>${has}/${DATA.length} món có kịch bản</span><span>${esc(stamp)}</span></div>
-    <div class="prog-b"><i style="width:${pct}%"></i></div></div>
-    <input id="s" type="search" placeholder="Tìm món hoặc nhãn" value="${esc(q)}" aria-label="Tìm món" autocomplete="off">`);
-  $("s").oninput = e => { q = e.target.value; draw(); };
-  draw(); window.scrollTo(0, 0);
-}
-function draw(){
-  const k = q.trim().toLowerCase();
-  const items = DATA.filter(p => (filter === "all" || p.status !== "none") && (p.ten + " " + p.nhan).toLowerCase().includes(k));
-  const dot = { ok:'<span class="dot ok">đủ</span>', pend:'<span class="dot pend">còn chờ</span>', none:'<span class="dot none">chưa có</span>' };
-  app.innerHTML = W(`<div class="chips">
-      <button class="chip ${filter === "co" ? "on" : ""}" data-f="co">Có kịch bản</button>
-      <button class="chip ${filter === "all" ? "on" : ""}" data-f="all">Cả ${DATA.length} món</button></div>`
-    + (items.length ? items.map(p => `<button class="item" data-id="${p.id}"><span><b>${esc(p.ten)}</b>
-        <small>${esc(p.nhan)}${p.ngay ? " · quay " + esc(p.ngay) : ""}</small></span>${dot[p.status]}</button>`).join("")
-      : `<div class="msg">Không có món nào khớp.</div>`)
-    + `<p class="foot">Chữ nền vàng là phần chưa có: chờ Chi dùng thử, hoặc chờ phiếu sản phẩm.<br>
-       Sửa dữ liệu rồi bấm tải lại.</p><button class="refresh" id="rl">Tải lại</button>`);
-  app.querySelectorAll(".item").forEach(b => b.onclick = () => open(b.dataset.id));
-  app.querySelectorAll(".chip").forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
+  cur = null; window.scrollTo(0, 0);
+  const has = DATA.filter(p => p.status !== "none").length;
+  app.innerHTML = W(`<div class="top"><span></span><h1>Chi chọn kỹ</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
+    <div class="hello"><h2>Thẻ kịch bản</h2><p>Chọn kỹ, dùng hợp${stamp ? " · " + esc(stamp) : ""}</p></div>
+    <input id="s" type="search" placeholder="Tìm món hoặc nhãn" value="${esc(q)}" aria-label="Tìm món" autocomplete="off">
+    <div class="tabs"><button data-f="co" class="${filter === "co" ? "on" : ""}">Có kịch bản</button><button data-f="all" class="${filter === "all" ? "on" : ""}">Cả ${DATA.length} món</button></div>
+    <div id="rows"></div>`);
   $("rl").onclick = reload;
+  $("s").oninput = e => { q = e.target.value; rows(); };
+  app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { filter = b.dataset.f; list(); });
+  rows();
+  setBar("Có kịch bản", `${has} / ${DATA.length} món`, "Tải lại", reload);
+}
+function rows(){
+  const k = norm(q);
+  const L = DATA.filter(p => (filter === "all" || p.status !== "none") && norm(p.ten + " " + p.nhan).includes(k));
+  const st = { ok:'<span class="st ok">đủ</span>', pend:'<span class="st pend">còn chờ</span>', none:'<span class="st">chưa có</span>' };
+  $("rows").innerHTML = L.length ? L.map(p => `<button class="row" data-id="${p.id}"><span class="thumb">${thumb(p)}</span>
+      <span><b>${esc(p.ten)}</b><small>${esc([p.nhan, p.dung].filter(Boolean).join(" · "))}</small></span>
+      <span class="side">${p.ngay ? "quay " + esc(p.ngay) : ""}${st[p.status]}</span></button>`).join("")
+    : `<p class="empty">Không có món nào khớp.</p>`;
+  $("rows").querySelectorAll(".row").forEach(b => b.onclick = () => open(b.dataset.id));
 }
 
-/* ---------- Một món ---------- */
 function open(id){ cur = DATA.find(p => p.id === id); if (!cur) return list(); mode = "hoc"; build(); render(); }
 function render(){
-  hd.innerHTML = W(`<div class="dhead"><button class="back" id="bk">‹ Tất cả món</button><h1>${esc(cur.ten)}</h1>
-    <div class="meta-h">${esc(cur.nhan)}${cur.ngay ? " · quay " + esc(cur.ngay) : ""}</div></div>`);
-  $("bk").onclick = list;
-  nav.hidden = cur.status === "none";
-  nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
-  window.scrollTo(0, 0);
-  if (cur.status === "none") { app.innerHTML = W(`<div class="msg">Món này chưa có kịch bản. Điền dòng của món trong tab "Kịch bản" rồi bấm tải lại.</div>`); return; }
+  const p = cur;
+  const hero = imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="${esc(p.ten)}" onerror="this.remove()">` : "";
+  app.innerHTML = W(`<div class="top"><button class="circ" id="bk" aria-label="Tất cả món">‹</button><h1>${esc(p.nhan || "Kịch bản")}</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
+    ${mode === "hoc" ? `<div class="hero">${hero || `<div class="bottle"><b>${esc((p.nhan || p.ten).toUpperCase())}</b><span>${esc(p.dung)}</span></div>`}</div>` : ""}
+    <div class="name${mode === "hoc" ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
+    <p class="tag">${esc(p.mota || [p.nhan, p.ngay && "quay " + p.ngay].filter(Boolean).join(" · "))}</p>
+    <div class="tabs">${[["hoc","Học"],["on","Ôn"],["song","Trước sóng"]].map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div id="pane"></div>`);
+  $("bk").onclick = list; $("rl").onclick = reload;
+  app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
+  if (p.status === "none") { $("pane").innerHTML = `<div class="msg">Món này chưa có kịch bản. Điền dòng của món trong dữ liệu rồi bấm tải lại.</div>`; setBar("Kịch bản", "chưa có", "Tất cả món", list); return; }
   ({ hoc, on, song })[mode]();
 }
-nav.querySelectorAll("button").forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
-
 function hoc(){
   const p = cur, L = [["dau","Điểm đau"],["kd","Khuếch đại"],["giu","Giữ người xem"],["xem","Cho xem trên sóng"],["vs","Vì sao được"]];
-  app.innerHTML = W(p.diemBan.map((d, i) => `<section class="sp"><div class="sp-n">Điểm bán ${i + 1}</div><h2>${show(d.ten)}</h2>
-      <ol class="steps">${L.map(([k, t], j) => `<li><span class="num">${j + 1}</span><div><span class="lab">${t}</span>${show(d[k])}</div></li>`).join("")}</ol></section>`).join("")
-    + (p.hoi.length ? `<h3>Hỏi Chi trước khi chốt</h3>${p.hoi.map(x => `<div class="qa"><div class="q">${esc(x.q)}</div>${show(x.a)}</div>`).join("")}` : "")
-    + `<h3>Nếu chỉ mua một món</h3><p class="plain">${show(p.mua)}</p>
-       <h3>Ai không hợp</h3><p class="plain">${show(p.khop)}</p>`
-    + (p.cam.length ? `<h3>Không được nói</h3><ul class="no">${p.cam.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
-    + (p.deY.length ? `<h3>Khi quay review, để ý</h3><ul class="ul">${p.deY.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""));
+  $("pane").innerHTML = p.diemBan.map((d, i) => `<section class="db"><div class="db-k">Điểm bán ${i + 1}</div><h3>${show(d.ten)}</h3>
+      <ol class="steps">${L.map(([k, t], j) => `<li><span class="n">${j + 1}</span><div><span class="lab">${t}</span>${show(d[k])}</div></li>`).join("")}</ol></section>`).join("")
+    + (p.hoi.length ? `<h4>Hỏi Chi trước khi chốt</h4>${p.hoi.map(x => `<div class="qa"><div class="q">${esc(x.q)}</div>${show(x.a)}</div>`).join("")}` : "")
+    + `<h4>Nếu chỉ mua một món</h4><p class="txt">${show(p.mua)}</p><h4>Ai không hợp</h4><p class="txt">${show(p.khop)}</p>`
+    + (p.cam.length ? `<h4>Không được nói</h4><ul class="no">${p.cam.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
+    + (p.deY.length ? `<h4>Khi quay review, để ý</h4><ul class="ul">${p.deY.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
+  setBar("Điểm bán", `${p.diemBan.length} điểm · ${p.hoi.length} câu hỏi`, "Ôn ngay", () => { mode = "on"; render(); }, true);
 }
-
 function build(){
-  const p = cur; cards = [];
-  p.diemBan.forEach((d, i) => {
+  cards = [];
+  cur.diemBan.forEach((d, i) => {
     const k = `Điểm bán ${i + 1}`;
     cards.push({ k, q:"Điểm bán này là gì?", a:d.ten }, { k, q:"Khách đang khổ vì điều gì?", a:d.dau },
                { k, q:"Chi cho xem gì trên sóng?", a:d.xem }, { k, q:"Vì sao sản phẩm làm được?", a:d.vs });
   });
-  p.hoi.forEach(x => cards.push({ k:"Khách hỏi", q:`"${x.q}"`, a:x.a }));
-  if (p.cam.length) cards.push({ k:"Nhớ", q:"Câu nào không được nói?", a:p.cam.join(" · ") });
+  cur.hoi.forEach(x => cards.push({ k:"Khách hỏi", q:`“${x.q}”`, a:x.a }));
+  if (cur.cam.length) cards.push({ k:"Nhớ", q:"Câu nào không được nói?", a:cur.cam.join(" · ") });
   ci = 0; shown = false;
 }
 const step = d => { ci = (ci + d + cards.length) % cards.length; shown = false; on(); };
 function on(){
-  if (!cards.length) { app.innerHTML = W(`<div class="msg">Chưa đủ dữ liệu để ôn.</div>`); return; }
+  if (!cards.length) { $("pane").innerHTML = `<div class="msg">Chưa đủ dữ liệu để ôn.</div>`; return; }
   const c = cards[ci];
-  app.innerHTML = W(`<button class="flash" id="fc" aria-live="polite"><span class="fk">${esc(c.k)}</span><span class="fq">${esc(c.q)}</span>
-      ${shown ? `<span class="fa">${show(c.a)}</span>` : `<span class="hint">Nói ra thành tiếng, rồi chạm để xem. Vuốt ngang để đổi thẻ.</span>`}</button>
-    <div class="ctl"><button id="pv" aria-label="Thẻ trước">‹</button><button class="main" id="nx">${shown ? "Tiếp" : "Xem"}</button><button id="mix">Trộn</button></div>
-    <div class="pips">${cards.map((_, i) => `<i class="${i === ci ? "on" : ""}"></i>`).join("")}</div>`);
+  $("pane").innerHTML = `<button class="card" id="fc" aria-live="polite"><span class="k">${esc(c.k)}</span><span class="q">${esc(c.q)}</span>
+      ${shown ? `<span class="a">${show(c.a)}</span>` : `<span class="h">Nói thành tiếng, rồi chạm để xem. Vuốt ngang để đổi thẻ.</span>`}</button>
+    <div class="links"><button id="pv">‹ Thẻ trước</button><button id="mix">Trộn thẻ</button></div>`;
   const fc = $("fc"); let x0 = null;
   fc.onclick = () => { shown = !shown; on(); };
   fc.ontouchstart = e => { x0 = e.touches[0].clientX; };
   fc.ontouchend = e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { e.preventDefault(); step(dx < 0 ? 1 : -1); } };
-  $("nx").onclick = () => shown ? step(1) : (shown = true, on());
   $("pv").onclick = () => step(-1);
   $("mix").onclick = () => { for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; } ci = 0; shown = false; on(); };
+  setBar("Thẻ", `${ci + 1} / ${cards.length}`, shown ? "Thẻ tiếp" : "Xem đáp án", () => shown ? step(1) : (shown = true, on()));
 }
-
 function song(){
   const p = cur;
-  app.innerHTML = W((p.song.length ? `<ol class="kw">${p.song.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<div class="msg">Chưa có từ khóa trước sóng.</div>`)
-    + (p.cam.length ? `<div class="stop"><span>Nhớ</span>${esc(p.cam[0])}</div>` : ""));
+  $("pane").innerHTML = p.song.length ? `<ol class="kw">${p.song.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<div class="msg">Chưa có từ khóa trước sóng.</div>`;
+  setBar("Nhớ", p.cam[0] || "Chỉ nói điều Chi đã dùng thử", "Ôn lại", () => { mode = "on"; build(); render(); }, true);
 }
 
-/* ---------- Đọc Sheet qua connector Google Sheets của người xem ---------- */
+/* ======================= Tải dữ liệu ======================= */
 let mcp = null;
 function take(payload){
   let p = payload;
   if (typeof p === "string") { try { p = JSON.parse(p); } catch { p = null; } }
   const values = p?.values || p?.content?.values;
-  if (!Array.isArray(values)) { fail("Sheet trả về dữ liệu không đọc được."); return; }
-  DATA = parse(values);
+  if (!Array.isArray(values)) return fail("Dữ liệu trả về không đọc được.");
+  try { DATA = parse(values); } catch (e) { return fail(e.message); }
   stamp = "cập nhật " + new Date().toLocaleTimeString("vi-VN", { hour:"2-digit", minute:"2-digit" });
-  if (cur) { const keep = DATA.find(x => x.ten === cur.ten); if (keep) { cur = keep; build(); render(); return; } }
+  if (cur) { const keep = DATA.find(x => x.ten === cur.ten); if (keep) { cur = keep; build(); return render(); } }
   list();
 }
 function fail(why){
-  nav.hidden = true;
-  app.innerHTML = W(`<div class="msg"><b>Chưa đọc được kịch bản.</b><br>${esc(why)}<br><br>
-    Trong claude.ai: cần connector Google Sheets đang bật, và tài khoản Google đó mở được Sheet. Ngoài claude.ai: kiểm link CSV.
-    <br><button class="btn" id="rt">Thử lại</button></div>`);
-  $("rt").onclick = reload;
+  app.innerHTML = W(`<div class="top"><span></span><h1>Chi chọn kỹ</h1><span></span></div><div class="msg"><b>Chưa tải được kịch bản.</b><br>${esc(why)}</div>`);
+  setBar("Dữ liệu", "chưa tải được", "Thử lại", reload);
 }
 function csv(text){
-  const rows = []; let row = [], f = "", qt = false;
+  const rows = []; let row = [], f = "", qt = false; text = String(text).replace(/^\ufeff/, "");
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (qt) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else qt = false; } else f += c; }

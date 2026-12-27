@@ -210,13 +210,6 @@ function setBar(label, value, btn, act, small){
 }
 const thumb = p => imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${esc(p.nhan || p.ten.slice(0, 2))}">` : esc(p.nhan || p.ten.slice(0, 2));
 
-function dayKey(ngay){
-  const m = String(ngay).match(/^(\d{2})\/(\d{2})$/); if (!m) return Infinity;
-  const now = new Date(), t = new Date(now.getFullYear(), m[2] - 1, +m[1]);
-  if (t - now < -180 * 864e5) t.setFullYear(t.getFullYear() + 1);
-  else if (t - now > 185 * 864e5) t.setFullYear(t.getFullYear() - 1);
-  return t.getTime();
-}
 function list(){
   cur = null; window.scrollTo(0, 0);
   const has = DATA.filter(p => p.status !== "none").length;
@@ -231,8 +224,10 @@ function list(){
 }
 function rows(){
   const k = norm(q);
-  const L = DATA.filter(p => norm(p.ten + " " + p.nhan).includes(k)).sort((a, b) => dayKey(a.ngay) - dayKey(b.ngay));
-  const groups = new Map();   // nhãn theo ngày quay sớm nhất
+  const az = (x, y) => x.localeCompare(y, "vi", { sensitivity: "base" });
+  const L = DATA.filter(p => norm(p.ten + " " + p.nhan).includes(k))
+    .sort((a, b) => az(a.nhan || "Khác", b.nhan || "Khác") || az(a.ten, b.ten));
+  const groups = new Map();   // nhãn A→Z, món trong nhãn A→Z
   L.forEach(p => { const g = p.nhan || "Khác"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); });
   const st = { ok:'<span class="st ok">xong</span>', pend:'<span class="st pend">đang soạn</span>', none:"" };
   $("rows").innerHTML = L.length ? [...groups].map(([g, ps]) => `<h3 class="grp"><span>${esc(g)}</span><span>${ps.length} món</span></h3>`

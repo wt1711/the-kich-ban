@@ -127,7 +127,7 @@ h4{font-size:18px;font-weight:600;margin:28px 0 6px}
 const SHEET = "1wXTG_-k3MtHiOfGAmNXMtdoxpzqHqXLTD0CL0H9rZiw";
 const RANGE = "Kịch bản!A1:Z300";
 const SERVER = "Google Sheets", TOOL = "get_values";
-const CSV_URL = "";
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9R-ShdU1S0y_zU3PAvZCSHK6EoTQ6D_JgZRCQ34Jo0nH8j7Lm5JYX_7n223agSwgPwadwJl6wfRY8/pub?gid=3&single=true&output=csv";
 
 const $ = id => document.getElementById(id);
 const app = $("app"), bar = $("bar"), barIn = $("barIn");
@@ -323,12 +323,19 @@ function csv(text){
   if (f || row.length) { row.push(f); rows.push(row); }
   return rows;
 }
+async function getCsv(url){
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("Không tải được dữ liệu (mã " + res.status + ").");
+  const values = csv(await res.text());
+  if (!values.length || !values[0].some(c => /m[oó]n|s[aả]n ph[aẩ]m/i.test(c))) throw new Error("Dữ liệu không có cột Món.");
+  return values;
+}
 async function loadCsv(){
-  try {
-    const res = await fetch(CSV_URL || "data/kich-ban.csv", { cache: "no-store" });
-    if (!res.ok) throw new Error("Không tải được dữ liệu (mã " + res.status + ").");
-    take({ values: csv(await res.text()) });
-  } catch (e) { fail(e?.message || String(e)); }
+  // Đọc Sheet đã xuất bản trước; lỗi thì đọc bản dự phòng trong repo
+  for (const url of [CSV_URL, "data/kich-ban.csv"].filter(Boolean)) {
+    try { take({ values: await getCsv(url) }); stamp = url === CSV_URL ? stamp : "bản dự phòng"; return; }
+    catch (e) { if (url === "data/kich-ban.csv" || !CSV_URL) return fail(e?.message || String(e)); }
+  }
 }
 async function reload(){
   if (!mcp) return loadCsv();

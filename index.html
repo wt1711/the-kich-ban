@@ -158,6 +158,7 @@ const SHEET = "1wXTG_-k3MtHiOfGAmNXMtdoxpzqHqXLTD0CL0H9rZiw";
 const RANGE = "Kịch bản!A1:Z300";
 const SERVER = "Google Sheets", TOOL = "get_values";
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9R-ShdU1S0y_zU3PAvZCSHK6EoTQ6D_JgZRCQ34Jo0nH8j7Lm5JYX_7n223agSwgPwadwJl6wfRY8/pub?gid=3&single=true&output=csv";
+const LIVE_URL = "https://script.google.com/macros/s/AKfycbwmnIOuAaf6d7nO9O2HJzlmv3lhyf9mhdaFGbFDuUU3KFig0ge0zoChbUu2U88Urc5U/exec";   // Apps Script đọc tab "Kịch bản" ngay lúc gọi
 
 const $ = id => document.getElementById(id);
 const app = $("app"), bar = $("bar"), barIn = $("barIn");
@@ -371,13 +372,38 @@ async function getCsv(url){
   if (!values.length || !values[0].some(c => /m[oó]n|s[aả]n ph[aẩ]m/i.test(c))) throw new Error("Dữ liệu không có cột Món.");
   return values;
 }
-async function loadCsv(){
-  // Đọc Sheet đã xuất bản trước; lỗi thì đọc bản dự phòng trong repo. Trả về nguồn đã dùng, hoặc false.
-  for (const url of [CSV_URL, "data/kich-ban.csv"].filter(Boolean)) {
-    try { take({ values: await getCsv(url) }); return url === CSV_URL ? "sheet" : "backup"; }
-    catch (e) { if (url === "data/kich-ban.csv" || !CSV_URL) { fail(e?.message || String(e)); return false; } }
+async function getLive(){
+  const res = await fetch(LIVE_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error("Bản trực tiếp lỗi (mã " + res.status + ").");
+  const j = await res.json();
+  if (!Array.isArray(j?.values)) throw new Error("Bản trực tiếp trả về dữ liệu lạ.");
+  return j.values;
+}
+async function getQuick(){   // bản xuất bản (nhanh, chậm vài phút), rồi tới bản dự phòng trong repo
+  let err;
+  for (const [url, src] of [[CSV_URL, "sheet"], ["data/kich-ban.csv", "backup"]]) {
+    if (!url) continue;
+    try { return { values: await getCsv(url), src }; } catch (e) { err = e; }
   }
-  return false;
+  throw err || new Error("Không có nguồn dữ liệu.");
+}
+let lastKey = "";
+function show2(values){   // vẽ lại chỉ khi dữ liệu đổi; đang ở danh sách thì giữ vị trí cuộn
+  const key = JSON.stringify(values); if (key === lastKey) return; lastKey = key;
+  const y = scrollY, onList = !cur && $("rows");
+  take({ values });
+  if (onList) scrollTo(0, y);
+}
+async function loadData(quickFirst){
+  let liveDone = false;
+  const quick = quickFirst ? getQuick().then(r => { if (!liveDone) show2(r.values); return r; }, () => null) : null;
+  try { const v = await getLive(); liveDone = true; show2(v); return "live"; }
+  catch {
+    const r = quick ? await quick : await getQuick().catch(() => null);
+    if (r) { if (!quick) show2(r.values); return r.src; }
+    if (!lastKey) fail("Không tải được kịch bản. Kiểm tra mạng rồi thử lại.");
+    return false;
+  }
 }
 function toast(msg){
   let t = $("toast");
@@ -387,25 +413,27 @@ function toast(msg){
 }
 async function reload(){
   $("rl")?.classList.add("spin");
-  try { navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); } catch {}   // kiểm bản mới, không chờ
+  try { navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); } catch {}   // kiểm bản app mới, không chờ
   const t0 = Date.now(); let src = false;
-  if (!mcp) src = await loadCsv();
-  else { try { const r = await mcp.callTool(SERVER, TOOL, { spreadsheetId: SHEET, range: RANGE }); take(r?.payload); src = "sheet"; } catch (e) { fail(e?.message || String(e)); } }
-  await new Promise(r => setTimeout(r, Math.max(0, 500 - (Date.now() - t0))));   // cho thấy vòng quay
+  if (!mcp) src = await loadData(false);
+  else { try { const r = await mcp.callTool(SERVER, TOOL, { spreadsheetId: SHEET, range: RANGE }); take(r?.payload); src = "live"; } catch (e) { fail(e?.message || String(e)); } }
+  await new Promise(r => setTimeout(r, Math.max(0, 500 - (Date.now() - t0))));
   $("rl")?.classList.remove("spin");
   const hm = new Date().toLocaleTimeString("vi-VN", { hour:"2-digit", minute:"2-digit" });
-  if (src === "sheet") toast(`Đã tải lại kịch bản · ${hm}`);
+  if (src === "live") toast(`Đã tải lại kịch bản · ${hm}`);
+  else if (src === "sheet") toast("Mạng chậm: đang hiện bản cách đây vài phút");
   else if (src === "backup") toast("Không tải được Sheet, đang dùng bản dự phòng");
 }
 async function start(){
-  if (!window.claude?.use) return loadCsv();
+  if (!window.claude?.use) return loadData(true);
   try { mcp = await window.claude.use("mcp"); } catch { mcp = null; }
-  if (!mcp) return loadCsv();
+  if (!mcp) return loadData(true);
   mcp.watchTool(SERVER, TOOL, { spreadsheetId: SHEET, range: RANGE }, ev => {
     if (ev?.type === "data") take(ev.result?.payload);
     else if (ev?.type === "error") fail(ev.error?.message || ev.message || "Lỗi khi đọc Sheet.");
   });
 }
+
 /* Vuốt sang phải để quay lại. Trên thẻ ôn, vuốt ngang là đổi thẻ, nên chỉ nhận vuốt bắt đầu từ mép trái. */
 {
   let sx = null, sy = 0, dir = "";

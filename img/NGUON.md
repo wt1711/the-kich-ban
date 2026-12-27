@@ -36,3 +36,4 @@
 - img/33-sap-duong-peptide-gua-sha.jpg ← https://www.amazon.com/DearKlairs-Peptide-Puffing-Under-Eye-Skincare/dp/B0GZNKH1CN
 - img/34-mat-na-nang-co-no-9.jpg ← https://us.numbuzin.com/products/no-9-nad-bio-lifting-sil-full-face-mask
 - img/35-serum-duong-mi.jpg ← https://www.amazon.com/COSNORI-Eyelash-eyelash-thicker-essence/dp/B08NWSB791
+- img/36-nad-booster-shot.jpg ← https://www.amazon.com/clp/B0GT1ZF5F7 (thêm 27/12/2026)

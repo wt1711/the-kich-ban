@@ -30,6 +30,14 @@ Nhận cột nào thì xem `FIELDS` và `STEP` trong `index.html`.
 
 Theo mẫu trang sản phẩm mỹ phẩm: nền cát ấm, chữ đen, nút tròn trắng, tab gạch chân, thanh đen ở đáy với nút bo tròn. Khối biến ở đầu `<style>`: `--bg`, `--panel`, `--ink`, `--mute`, `--line`, `--bar`/`--bar-ink`, `--pill`/`--pill-ink`, `--bottle`, `--wait`/`--wait-bg`. Font Be Vietnam Pro. Có sẵn sáng và tối. Trang mới chép nguyên khối này.
 
+## Dùng như app (PWA)
+
+- **iPhone:** mở trang bằng Safari › nút Chia sẻ › "Thêm vào MH chính" (Add to Home Screen).
+- **Android:** mở bằng Chrome › menu ⋮ › "Cài đặt ứng dụng" / "Thêm vào màn hình chính".
+- Mở từ icon là toàn màn hình. Mất mạng vẫn xem được bản đã tải lần trước (`sw.js`); có mạng lại thì tự lấy dữ liệu mới.
+- Quay lại: nút ‹ ở thanh đáy, hoặc vuốt sang phải. Ở tab Ôn, vuốt ngang trên thẻ là đổi thẻ, nên muốn quay lại thì vuốt từ mép trái màn hình.
+- Sửa `index.html` xong không cần làm gì thêm: service worker lấy bản mới khi có mạng. Đổi `V` trong `sw.js` nếu muốn xoá sạch bản lưu cũ trên máy.
+
 ## Chạy ở máy
 
 ```

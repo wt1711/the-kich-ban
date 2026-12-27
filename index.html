@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eedfc8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1712" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kịch bản">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Thẻ kịch bản live</title>
 <meta name="claude:search" content="Thẻ kịch bản livestream bán mỹ phẩm trên điện thoại, đọc dữ liệu từ CSV hoặc Google Sheet. Danh sách sản phẩm có ô tìm; mỗi sản phẩm mở ra như trang sản phẩm của một hãng mỹ phẩm: khối ảnh lớn, tên và dung tích, tab Học / Ôn / Trước sóng, thanh đen ở đáy với nút hành động. Giống flashcard kết hợp cheatsheet, tông cát ấm.">
@@ -31,8 +40,10 @@
 
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--font);overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{overscroll-behavior-y:contain}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .wrap{max-width:640px;margin:0 auto;padding-left:max(var(--gap),env(safe-area-inset-left));padding-right:max(var(--gap),env(safe-area-inset-right))}
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
@@ -107,12 +118,14 @@ h4{font-size:18px;font-weight:600;margin:28px 0 6px}
 
 /* Thanh đáy */
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);color:var(--bar-ink);padding-top:14px;padding-bottom:max(14px,env(safe-area-inset-bottom));z-index:9}
-.bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.bar .wrap{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center}
+.bar .bk{width:56px;height:56px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--bar-ink) 40%,transparent);font-size:26px;line-height:1;color:var(--bar-ink)}
 .bar small{display:block;font-size:14px;opacity:.75}
 .bar strong{display:block;font-size:24px;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .bar strong.s{font-size:16px;font-weight:500}
 .bar .go{height:56px;padding:0 28px;border-radius:99px;background:var(--pill);color:var(--pill-ink);font-size:17px;font-weight:500;white-space:nowrap}
 .msg{background:var(--panel);border-radius:var(--r-s);padding:18px;margin-top:18px}
+.refresh{height:var(--tap);padding:0 22px;border-radius:99px;background:var(--bar);color:var(--bar-ink);font-weight:500}
 </style>
 </head>
 <body>
@@ -203,16 +216,18 @@ const imgOk = u => /^(https:\/\/|img\/|\.\/)/.test(u);
 
 /* ======================= Giao diện ======================= */
 let DATA = [], cur = null, mode = "hoc", cards = [], ci = 0, shown = false, q = "", stamp = "";
-function setBar(label, value, btn, act, small){
+function setBar(label, value, btn, act, small){   // thanh đáy ở màn một món: nút quay lại luôn có
   bar.hidden = false;
-  barIn.innerHTML = `<div><small>${esc(label)}</small><strong class="${small ? "s" : ""}">${esc(value)}</strong></div>${btn ? `<button class="go" id="go">${esc(btn)}</button>` : ""}`;
+  barIn.innerHTML = `<button class="bk" id="bbk" aria-label="Quay lại danh sách">‹</button>
+    <div>${label ? `<small>${esc(label)}</small><strong class="${small ? "s" : ""}">${esc(value)}</strong>` : ""}</div>
+    ${btn ? `<button class="go" id="go">${esc(btn)}</button>` : ""}`;
+  $("bbk").onclick = goBack;
   if (btn) $("go").onclick = act;
 }
 const thumb = p => imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${esc(p.nhan || p.ten.slice(0, 2))}">` : esc(p.nhan || p.ten.slice(0, 2));
 
 function list(){
   cur = null; window.scrollTo(0, 0);
-  const has = DATA.filter(p => p.status !== "none").length;
   app.innerHTML = W(`<div class="top"><span></span><h1>Chi chọn kỹ</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
     <div class="hello"><h2>Thẻ kịch bản</h2></div>
     <input id="s" type="search" placeholder="Tìm món hoặc nhãn" value="${esc(q)}" aria-label="Tìm món" autocomplete="off">
@@ -220,7 +235,7 @@ function list(){
   $("rl").onclick = reload;
   $("s").oninput = e => { q = e.target.value; rows(); };
   rows();
-  setBar("Đã soạn kịch bản", `${has} / ${DATA.length} món`, "Tải lại", reload);
+  bar.hidden = true;
 }
 function rows(){
   const k = norm(q);
@@ -237,19 +252,28 @@ function rows(){
   $("rows").querySelectorAll(".row").forEach(b => b.onclick = () => open(b.dataset.id));
 }
 
-function open(id){ cur = DATA.find(p => p.id === id); if (!cur) return list(); mode = "hoc"; build(); render(); }
+function open(id){
+  cur = DATA.find(p => p.id === id); if (!cur) return list();
+  try { history.pushState({ id }, "", "#" + id); } catch {}
+  mode = "hoc"; build(); render();
+}
+function goBack(){ if (history.state?.id) history.back(); else list(); }
+addEventListener("popstate", e => {
+  const p = e.state?.id && DATA.find(x => x.id === e.state.id);
+  if (p) { cur = p; mode = "hoc"; build(); render(); } else list();
+});
 function render(){
   const p = cur;
   const hero = imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="${esc(p.ten)}" onerror="this.remove()">` : "";
-  app.innerHTML = W(`<div class="top"><button class="circ" id="bk" aria-label="Tất cả món">‹</button><h1>${esc(p.nhan || "Kịch bản")}</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
+  app.innerHTML = W(`<div class="top"><span></span><h1>${esc(p.nhan || "Kịch bản")}</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
     ${mode === "hoc" ? `<div class="hero">${hero || `<div class="bottle"><b>${esc((p.nhan || p.ten).toUpperCase())}</b><span>${esc(p.dung)}</span></div>`}</div>` : ""}
     <div class="name${mode === "hoc" ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
     <p class="tag">${esc(p.mota || [p.nhan, p.ngay && "quay " + p.ngay].filter(Boolean).join(" · "))}</p>
-    <div class="tabs">${[["hoc","Học"],["on","Ôn"],["song","Trước sóng"]].map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${p.status === "none" ? "" : `<div class="tabs">${[["hoc","Học"],["on","Ôn"],["song","Trước sóng"]].map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>`}
     <div id="pane"></div>`);
-  $("bk").onclick = list; $("rl").onclick = reload;
+  $("rl").onclick = reload;
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
-  if (p.status === "none") { $("pane").innerHTML = `<div class="msg">Món này chưa có kịch bản. Điền dòng của món trong dữ liệu rồi bấm tải lại.</div>`; setBar("Kịch bản", "chưa có", "Tất cả món", list); return; }
+  if (p.status === "none") { setBar(); return; }
   ({ hoc, on, song })[mode]();
 }
 function hoc(){
@@ -307,8 +331,8 @@ function take(payload){
   list();
 }
 function fail(why){
-  app.innerHTML = W(`<div class="top"><span></span><h1>Chi chọn kỹ</h1><span></span></div><div class="msg"><b>Chưa tải được kịch bản.</b><br>${esc(why)}</div>`);
-  setBar("Dữ liệu", "chưa tải được", "Thử lại", reload);
+  app.innerHTML = W(`<div class="top"><span></span><h1>Chi chọn kỹ</h1><span></span></div><div class="msg"><b>Chưa tải được kịch bản.</b><br>${esc(why)}<br><br><button class="refresh" id="rt">Thử lại</button></div>`);
+  bar.hidden = true; $("rt").onclick = reload;
 }
 function csv(text){
   const rows = []; let row = [], f = "", qt = false; text = String(text).replace(/^\ufeff/, "");
@@ -351,6 +375,36 @@ async function start(){
     else if (ev?.type === "error") fail(ev.error?.message || ev.message || "Lỗi khi đọc Sheet.");
   });
 }
+/* Vuốt sang phải để quay lại. Trên thẻ ôn, vuốt ngang là đổi thẻ, nên chỉ nhận vuốt bắt đầu từ mép trái. */
+{
+  let sx = null, sy = 0, dir = "";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reset = () => { app.style.transition = app.style.transform = app.style.opacity = ""; };
+  addEventListener("touchstart", e => {
+    sx = null; if (!cur || e.touches.length > 1) return;
+    const t = e.touches[0];
+    if (e.target.closest(".card") && t.clientX > 32) return;
+    sx = t.clientX; sy = t.clientY; dir = "";
+  }, { passive: true });
+  addEventListener("touchmove", e => {
+    if (sx === null) return;
+    const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (!dir && Math.hypot(dx, dy) > 10) dir = Math.abs(dx) > Math.abs(dy) * 1.3 && dx > 0 ? "x" : "y";
+    if (dir === "y") { sx = null; reset(); return; }
+    if (dir === "x" && !calm) { app.style.transform = `translateX(${Math.max(0, dx)}px)`; app.style.opacity = String(1 - Math.min(dx, 400) / 800); }
+  }, { passive: true });
+  addEventListener("touchend", e => {
+    if (sx === null || dir !== "x") { sx = null; return; }
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (dx > 90) {
+      if (calm) return goBack();
+      app.style.transition = "transform .16s ease-out, opacity .16s"; app.style.transform = "translateX(100%)"; app.style.opacity = "0";
+      setTimeout(() => { reset(); goBack(); }, 160);
+    } else { app.style.transition = "transform .16s"; app.style.transform = ""; app.style.opacity = ""; setTimeout(reset, 170); }
+  });
+}
+try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 start();
 }
 </script>

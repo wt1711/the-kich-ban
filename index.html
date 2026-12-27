@@ -7,7 +7,7 @@
 <title>Thẻ kịch bản live</title>
 <meta name="claude:search" content="Thẻ kịch bản livestream bán mỹ phẩm trên điện thoại, đọc dữ liệu từ CSV hoặc Google Sheet. Danh sách sản phẩm có ô tìm; mỗi sản phẩm mở ra như trang sản phẩm của một hãng mỹ phẩm: khối ảnh lớn, tên và dung tích, tab Học / Ôn / Trước sóng, thanh đen ở đáy với nút hành động. Giống flashcard kết hợp cheatsheet, tông cát ấm.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
 /* ================= THEME "Chi chọn kỹ" (v2: cát ấm, theo mẫu trang sản phẩm mỹ phẩm) =================
    Mọi trang cho Chi dùng chung khối biến này. Đổi màu ở đây, không rải màu bên dưới. */
@@ -63,19 +63,6 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .empty{padding:28px 0;color:var(--mute)}
 .grp{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 0;padding-bottom:8px;border-bottom:1.5px solid var(--ink);font-size:15px;font-weight:600}
 .grp span+span{color:var(--mute);font-weight:400;font-size:14px}
-.hl-b{margin:18px 0 6px}
-.hl-b h2{font:600 clamp(40px,11vw,54px)/1.02 "Playfair Display",Georgia,serif;margin:0;letter-spacing:-.01em}
-.hl-b p{font:400 clamp(22px,6vw,28px)/1.25 "Playfair Display",Georgia,serif;margin:6px 0 0;color:var(--mute)}
-.hl-b em{color:var(--ink)}
-.hl-c{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:16px;align-items:center;width:100%;text-align:left;background:var(--panel);border-radius:var(--r);padding:18px;margin-top:14px}
-.hl-c small{display:block;color:var(--mute);font-size:14px}
-.hl-c b{display:block;font-size:clamp(24px,6.6vw,30px);line-height:1.15;font-weight:600;margin:4px 0}
-.hl-c .t>span{color:var(--mute);font-size:15px}
-.hl-c .i{width:112px;height:112px;border-radius:var(--r-s);overflow:hidden;background:#fff;display:grid;place-items:center;font-weight:600;color:var(--mute)}
-.hl-c .i img{width:100%;height:100%;object-fit:contain}
-.hl-d{display:flex;align-items:flex-end;gap:14px;margin:6px 0 4px}
-.hl-d b{font-size:clamp(96px,28vw,132px);line-height:.85;font-weight:700;letter-spacing:-.05em}
-.hl-d span{font-size:17px;line-height:1.35;color:var(--mute);padding-bottom:8px}
 
 
 /* Trang một món */
@@ -223,8 +210,6 @@ function setBar(label, value, btn, act, small){
 }
 const thumb = p => imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${esc(p.nhan || p.ten.slice(0, 2))}">` : esc(p.nhan || p.ten.slice(0, 2));
 
-/* Kiểu tiêu đề màn danh sách: "a" chữ to, "b" lời chào chữ có chân, "c" thẻ món sắp quay, "d" con số lớn */
-const HEAD = new URLSearchParams(location.search).get("h") || "a";
 function dayKey(ngay){
   const m = String(ngay).match(/^(\d{2})\/(\d{2})$/); if (!m) return Infinity;
   const now = new Date(), t = new Date(now.getFullYear(), m[2] - 1, +m[1]);
@@ -232,27 +217,15 @@ function dayKey(ngay){
   else if (t - now > 185 * 864e5) t.setFullYear(t.getFullYear() - 1);
   return t.getTime();
 }
-function nextUp(){
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  return [...DATA].filter(p => dayKey(p.ngay) >= today.getTime()).sort((a, b) => dayKey(a.ngay) - dayKey(b.ngay))[0];
-}
-function headline(){
-  const has = DATA.filter(p => p.status !== "none").length, nx = nextUp();
-  if (HEAD === "b") return `<div class="hl-b"><h2>Chào Chi,</h2><p>${nx ? `sắp quay <em>${esc(nx.ten)}</em>` : "hôm nay ôn món nào?"}</p></div>`;
-  if (HEAD === "c" && nx) return `<button class="hl-c" data-id="${nx.id}"><span class="t"><small>Sắp quay · ${esc(nx.ngay)}</small><b>${esc(nx.ten)}</b><span>${esc(nx.nhan)}</span></span><span class="i">${thumb(nx)}</span></button>`;
-  if (HEAD === "d") return `<div class="hl-d"><b>${DATA.length}</b><span>món<br>${has} đã có kịch bản</span></div>`;
-  return `<div class="hello"><h2>Thẻ kịch bản</h2></div>`;
-}
 function list(){
   cur = null; window.scrollTo(0, 0);
   const has = DATA.filter(p => p.status !== "none").length;
   app.innerHTML = W(`<div class="top"><span></span><h1>Chi chọn kỹ</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
-    ${headline()}
+    <div class="hello"><h2>Thẻ kịch bản</h2></div>
     <input id="s" type="search" placeholder="Tìm món hoặc nhãn" value="${esc(q)}" aria-label="Tìm món" autocomplete="off">
     <div id="rows"></div>`);
   $("rl").onclick = reload;
   $("s").oninput = e => { q = e.target.value; rows(); };
-  app.querySelectorAll(".hl-c").forEach(b => b.onclick = () => open(b.dataset.id));
   rows();
   setBar("Đã soạn kịch bản", `${has} / ${DATA.length} món`, "Tải lại", reload);
 }

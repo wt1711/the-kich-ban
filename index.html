@@ -35,8 +35,8 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#eedfc8,#1b1712);       /* nền cát */
   --panel:light-dark(#e4d0b2,#262019);    /* khối ảnh, thẻ ôn */
-  --ink:light-dark(#141210,#f3eadc);      /* chữ chính */
-  --mute:light-dark(#6e6253,#a99b87);     /* chữ phụ */
+  --ink:light-dark(#2e2620,#e8ddcc);      /* chữ chính */
+  --mute:light-dark(#7a6d5d,#a3957f);     /* chữ phụ */
   --line:light-dark(#d3bf9f,#3b3229);     /* gạch, viền */
   --bar:light-dark(#111,#f3eadc);         /* thanh đáy */
   --bar-ink:light-dark(#fff,#141210);
@@ -67,7 +67,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 
 /* Danh sách */
 .hello{margin:14px 0 4px}
-.hello h2{font-size:clamp(32px,9vw,42px);line-height:1.05;font-weight:600;margin:0;letter-spacing:-.02em}
+.hello h2{font-size:clamp(28px,7.6vw,34px);line-height:1.1;font-weight:500;margin:0;letter-spacing:-.02em}
 .hello p{color:var(--mute);margin:6px 0 0}
 #s{width:100%;height:var(--tap);margin-top:18px;padding:0 20px;border:0;border-radius:99px;background:var(--pill);color:var(--pill-ink);font:inherit;font-size:16px}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--line);margin-top:18px}
@@ -84,7 +84,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .st{display:block;font-size:13px;margin-top:2px}
 .st.pend{color:var(--wait)}.st.ok{color:var(--ink);font-weight:600}
 .empty{padding:28px 0;color:var(--mute)}
-.grp{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 0;padding-bottom:8px;border-bottom:1.5px solid var(--ink);font-size:15px;font-weight:600}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ink);font-size:15px;font-weight:500}
 .grp span+span{color:var(--mute);font-weight:400;font-size:14px}
 
 
@@ -96,20 +96,20 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .bottle b{font-size:clamp(15px,4.6vw,22px);letter-spacing:.06em;font-weight:600;word-break:break-word}
 .bottle span{font-size:12px;opacity:.8}
 .name{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:baseline;margin-top:22px}
-.name h2{font-size:clamp(27px,7.6vw,34px);line-height:1.15;font-weight:600;margin:0;letter-spacing:-.015em}
-.name span{font-size:20px;font-weight:500;white-space:nowrap}
+.name h2{font-size:clamp(23px,6.2vw,27px);line-height:1.25;font-weight:500;margin:0;letter-spacing:-.015em}
+.name span{font-size:17px;font-weight:400;color:var(--mute);white-space:nowrap}
 .name.tight{margin-top:6px}
 .tag{color:var(--mute);margin:6px 0 0}
 
 .db{padding:18px 0 4px}
 .db-k{color:var(--mute);font-size:14px}
-.db h3{font-size:21px;line-height:1.3;font-weight:600;margin:2px 0 6px}
+.db h3{font-size:18px;line-height:1.4;font-weight:500;margin:2px 0 6px}
 .steps{list-style:none;margin:0;padding:0}
 .steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.steps .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:600}
+.steps .n{width:28px;height:28px;border-radius:50%;border:1px solid var(--mute);color:var(--mute);display:grid;place-items:center;font-size:13.5px;font-weight:500}
 .lab{display:block;font-size:13.5px;color:var(--mute)}
 .wait{color:var(--wait);background:var(--wait-bg);border-radius:6px;padding:1px 6px;font-style:italic}
-h4{font-size:18px;font-weight:600;margin:28px 0 6px}
+h4{font-size:16.5px;font-weight:500;margin:28px 0 6px}
 .qa{padding:12px 0;border-top:1px solid var(--line)}
 .qa .q{font-weight:500}
 .txt{margin:0}
@@ -118,14 +118,14 @@ h4{font-size:18px;font-weight:600;margin:28px 0 6px}
 
 .card{display:flex;flex-direction:column;justify-content:center;width:100%;min-height:50vh;text-align:left;background:var(--panel);border-radius:var(--r);padding:28px 22px;margin-top:20px;touch-action:pan-y}
 .card .k{color:var(--mute);font-size:14px}
-.card .q{font-size:clamp(22px,6vw,27px);line-height:1.3;font-weight:600;margin-top:6px}
+.card .q{font-size:clamp(20px,5.4vw,23px);line-height:1.4;font-weight:500;margin-top:6px}
 .card .a{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:18px}
 .card .h{color:var(--mute);font-size:14px;margin-top:22px}
 .links{display:flex;justify-content:space-between;margin-top:12px}
 .links button{height:44px;color:var(--mute);font-size:15px;text-decoration:underline;text-underline-offset:4px}
 
 .kw{list-style:none;margin:12px 0 0;padding:0;counter-reset:k}
-.kw li{counter-increment:k;display:grid;grid-template-columns:38px minmax(0,1fr);align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font-size:clamp(24px,7vw,31px);line-height:1.2;font-weight:600}
+.kw li{counter-increment:k;display:grid;grid-template-columns:38px minmax(0,1fr);align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font-size:clamp(24px,7vw,31px);line-height:1.25;font-weight:500}
 .kw li::before{content:counter(k);color:var(--mute);font-size:.7em}
 
 /* Thanh đáy */
@@ -133,7 +133,7 @@ h4{font-size:18px;font-weight:600;margin:28px 0 6px}
 .bar .wrap{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center}
 .bar .bk{width:56px;height:56px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--bar-ink) 40%,transparent);font-size:26px;line-height:1;color:var(--bar-ink)}
 .bar small{display:block;font-size:14px;opacity:.75}
-.bar strong{display:block;font-size:24px;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bar strong{display:block;font-size:20px;font-weight:500;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .bar strong.s{font-size:16px;font-weight:500}
 .bar .go{height:56px;padding:0 28px;border-radius:99px;background:var(--pill);color:var(--pill-ink);font-size:17px;font-weight:500;white-space:nowrap}
 .msg{background:var(--panel);border-radius:var(--r-s);padding:18px;margin-top:18px}

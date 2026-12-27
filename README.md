@@ -6,7 +6,7 @@ Trang chỉ hiển thị. Dữ liệu nằm ngoài trang:
 
 | Mở ở đâu | Đọc dữ liệu từ |
 |---|---|
-| GitHub Pages | Tab "Kịch bản" của Google Sheet, qua link "Xuất bản lên web" (`CSV_URL` trong `index.html`). Google lỗi thì đọc bản dự phòng `data/kich-ban.csv` |
+| GitHub Pages | Bản trực tiếp từ Apps Script (`LIVE_URL`, đọc tab "Kịch bản" ngay lúc gọi). Mở trang thì hiện trước bản "Xuất bản lên web" (`CSV_URL`, chậm vài phút) cho nhanh, bản trực tiếp về thì thay vào. Lỗi hết thì đọc `data/kich-ban.csv` |
 | claude.ai (artifact) | Tab "Kịch bản" của Google Sheet, qua connector Google Sheets của người xem |
 
 ## Sửa dữ liệu
@@ -24,7 +24,7 @@ Mỗi món một dòng. Trang đọc dữ liệu kiểu "dễ tính", để sử
 
 Nhận cột nào thì xem `FIELDS` và `STEP` trong `index.html`.
 
-**Sửa ở đâu:** sửa trong tab "Kịch bản" của Sheet, bấm ↻ trên trang. Google cập nhật bản xuất bản chậm khoảng 5 phút. `data/kich-ban.csv` chỉ là bản dự phòng, chụp ngày 27/12; muốn làm mới thì tải tab về dạng CSV và thay file.
+**Sửa ở đâu:** sửa trong tab "Kịch bản" của Sheet, bấm ↻ trên trang là thấy ngay. Code Apps Script nằm trong Sheet (Extensions › Apps Script › `kichban`); sửa code đó thì phải Deploy › Manage deployments › cập nhật phiên bản. `data/kich-ban.csv` chỉ là bản dự phòng, chụp ngày 27/12; muốn làm mới thì tải tab về dạng CSV và thay file.
 
 ## Theme "Chi chọn kỹ" (v2)
 

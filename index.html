@@ -137,6 +137,11 @@ h4{font-size:16.5px;font-weight:500;margin:28px 0 6px}
 .bar strong.s{font-size:16px;font-weight:500}
 .bar .go{height:56px;padding:0 28px;border-radius:99px;background:var(--pill);color:var(--pill-ink);font-size:17px;font-weight:500;white-space:nowrap}
 .msg{background:var(--panel);border-radius:var(--r-s);padding:18px;margin-top:18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--bar);color:var(--bar-ink);padding:11px 18px;border-radius:99px;font-size:15px;line-height:1.35;text-align:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference){.circ.spin{animation:spin .8s linear infinite}}
+.circ.spin{opacity:.6}
 .refresh{height:var(--tap);padding:0 22px;border-radius:99px;background:var(--bar);color:var(--bar-ink);font-weight:500}
 </style>
 </head>
@@ -367,16 +372,30 @@ async function getCsv(url){
   return values;
 }
 async function loadCsv(){
-  // Đọc Sheet đã xuất bản trước; lỗi thì đọc bản dự phòng trong repo
+  // Đọc Sheet đã xuất bản trước; lỗi thì đọc bản dự phòng trong repo. Trả về nguồn đã dùng, hoặc false.
   for (const url of [CSV_URL, "data/kich-ban.csv"].filter(Boolean)) {
-    try { take({ values: await getCsv(url) }); stamp = url === CSV_URL ? stamp : "bản dự phòng"; return; }
-    catch (e) { if (url === "data/kich-ban.csv" || !CSV_URL) return fail(e?.message || String(e)); }
+    try { take({ values: await getCsv(url) }); return url === CSV_URL ? "sheet" : "backup"; }
+    catch (e) { if (url === "data/kich-ban.csv" || !CSV_URL) { fail(e?.message || String(e)); return false; } }
   }
+  return false;
+}
+function toast(msg){
+  let t = $("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+  t.textContent = msg; t.style.bottom = `calc(${bar.hidden ? 24 : 108}px + env(safe-area-inset-bottom))`;
+  t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600);
 }
 async function reload(){
-  if (!mcp) return loadCsv();
-  try { const r = await mcp.callTool(SERVER, TOOL, { spreadsheetId: SHEET, range: RANGE }); take(r?.payload); }
-  catch (e) { fail(e?.message || String(e)); }
+  $("rl")?.classList.add("spin");
+  try { navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); } catch {}   // kiểm bản mới, không chờ
+  const t0 = Date.now(); let src = false;
+  if (!mcp) src = await loadCsv();
+  else { try { const r = await mcp.callTool(SERVER, TOOL, { spreadsheetId: SHEET, range: RANGE }); take(r?.payload); src = "sheet"; } catch (e) { fail(e?.message || String(e)); } }
+  await new Promise(r => setTimeout(r, Math.max(0, 500 - (Date.now() - t0))));   // cho thấy vòng quay
+  $("rl")?.classList.remove("spin");
+  const hm = new Date().toLocaleTimeString("vi-VN", { hour:"2-digit", minute:"2-digit" });
+  if (src === "sheet") toast(`Đã tải lại kịch bản · ${hm}`);
+  else if (src === "backup") toast("Không tải được Sheet, đang dùng bản dự phòng");
 }
 async function start(){
   if (!window.claude?.use) return loadCsv();

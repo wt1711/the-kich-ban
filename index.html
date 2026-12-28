@@ -112,7 +112,24 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tag{color:var(--mute);margin:6px 0 0}
 
 .db{padding:18px 0 4px}
-.sum{background:var(--panel);border-radius:var(--r);padding:6px 18px;margin-top:18px}
+.sum{margin-top:22px}
+.sum .lead{font-size:19px;line-height:1.5;margin:0}
+.pts{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.pts li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;background:var(--panel);border-radius:var(--r-s);padding:14px 16px 14px 14px}
+.pn{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13.5px;font-weight:600;margin-top:1px}
+.pp{margin:0;font-size:14.5px;color:var(--mute);line-height:1.45}
+.pb{margin:3px 0 0;font-size:17px;font-weight:500;line-height:1.45}
+.folds{margin-top:16px;border-top:1px solid var(--line)}
+.fold{border-bottom:1px solid var(--line)}
+.fold summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;cursor:pointer;font-size:16px;font-weight:500}
+.fold summary::-webkit-details-marker{display:none}
+.fold svg{color:var(--mute);transition:transform .15s;flex:none}
+.fold[open] svg{transform:rotate(180deg)}
+.fold p{margin:-4px 0 14px;font-size:16px;line-height:1.55}
+.ly{margin:16px 0 0;font-size:14.5px;color:var(--mute);line-height:1.5}
+.ly b{color:var(--ink);font-weight:600;margin-right:4px}
+.src{margin:14px 0 0;font-size:14px;color:var(--mute)}
+.src a{color:var(--mute);text-underline-offset:3px;word-break:break-all}
 .shop{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;margin-top:12px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500}
 .shop span{color:#ee4d2d}
 .si{padding:12px 0;border-bottom:1px solid var(--line)}
@@ -339,11 +356,34 @@ const links = html => html.replace(/https:\/\/[^\s<"'·]+/g, u => {   // link ht
   const host = (u.match(/^https:\/\/(?:www\.)?([^/?#]+)/) || [])[1] || u;
   return `<a href="${u}" target="_blank" rel="noopener">${host}</a>`;
 });
-function sumHtml(t){   // mỗi dòng một ý; "Nhãn: nội dung" thành nhãn nhỏ + nội dung
-  return clean(t).split("\n").map(l => l.trim()).filter(Boolean).map(l => {
-    const m = l.match(/^([^:]{1,32}):\s*(.+)$/);
-    return m ? `<div class="si"><span class="lab">${esc(m[1])}</span><p>${links(show(m[2]))}</p></div>` : `<div class="si"><p>${links(show(l.replace(/^[-•]\s*/, "")))}</p></div>`;
-  }).join("");
+/* Tóm tắt: mỗi dòng "Nhãn: nội dung". Nhãn quen (Công dụng / Điểm bán n / Thành phần / Hợp với / Lưu ý / Nguồn) được trình bày gọn:
+   công dụng thành câu chính, điểm bán "khách đau → giúp gì, nhờ …" tách ra, thành phần và hợp với thu gọn. Nhãn lạ hiện như cũ. */
+function sumHtml(t){
+  const pts = [], rest = [], o = {};
+  clean(t).split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
+    const m = l.match(/^([^:]{1,32}):\s*(.+)$/), k = m ? norm(m[1]) : "", v = m ? m[2].trim() : l.replace(/^[-•]\s*/, "");
+    if (/^cong dung/.test(k)) o.cong = v;
+    else if (/^diem ban/.test(k)) pts.push(v);
+    else if (/^thanh phan/.test(k)) o.tp = v;
+    else if (/^hop voi|^phu hop|^cho ai/.test(k)) o.hop = v;
+    else if (/^luu y/.test(k)) o.ly = v;
+    else if (/^nguon/.test(k)) o.src = v;
+    else rest.push([m ? m[1] : "", v]);
+  });
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const pt = (v, i) => {
+    const [pain, b] = v.includes("→") ? v.split(/\s*→\s*/, 2) : ["", v];
+    const ben = b.split(/,\s*nhờ\s+/)[0];   // phần "nhờ …" để trong Sheet, trang chỉ hiện ý chính
+    return `<li><span class="pn">${i + 1}</span><div>${pain ? `<p class="pp">${esc(pain)}</p>` : ""}<p class="pb">${esc(cap(ben))}</p></div></li>`;
+  };
+  const fold = (lab, v) => v ? `<details class="fold"><summary>${lab}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>${esc(v.split(/;\s*/).join(" · "))}</p></details>` : "";
+  const theo = o.cong && /\(theo hãng\)\s*$/.test(o.cong);
+  return (o.cong ? `<p class="lead">${esc(o.cong.replace(/\s*\(theo hãng\)\s*$/, ""))}</p>` : "")
+    + (pts.length ? `<ol class="pts">${pts.map(pt).join("")}</ol>` : "")
+    + rest.map(([k, v]) => `<div class="si">${k ? `<span class="lab">${esc(k)}</span>` : ""}<p>${links(show(v))}</p></div>`).join("")
+    + (o.tp || o.hop ? `<div class="folds">${fold("Thành phần chính", o.tp)}${fold("Hợp với", o.hop)}</div>` : "")
+    + (o.ly ? `<p class="ly"><b>Lưu ý</b> ${esc(o.ly)}</p>` : "")
+    + (o.src || theo ? `<p class="src">${o.src ? `Nguồn: ${links(esc(o.src))}` : ""}${theo ? `<span>${o.src ? " · " : ""}theo hãng</span>` : ""}</p>` : "");
 }
 function tabsOf(p){   // chỉ hiện tab có nội dung
   const t = [];

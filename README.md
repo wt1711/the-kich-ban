@@ -14,6 +14,7 @@ Trang chỉ hiển thị. Dữ liệu nằm ngoài trang:
 Mỗi món một dòng. Trang đọc dữ liệu kiểu "dễ tính", để sửa nhiều không làm vỡ trang:
 
 - **Tiêu đề cột** không phân biệt hoa thường, có dấu hay không dấu, thừa khoảng trắng hay dấu `–` `:` đều được. Đổi thứ tự cột thoải mái. Cột lạ (ví dụ "Ghi chú") bị bỏ qua.
+- **Tóm tắt** (cột ngay sau Nhãn, nên điền đầu tiên): 2–3 câu, món này là gì · hợp với ai · Chi thích nhất điều gì. Hiện đầu tab Học, là thẻ đầu ở tab Ôn, và hiện ở tab Trước sóng khi chưa có từ khóa. Món chỉ có tóm tắt ghi "có tóm tắt". Các cột ĐB, hỏi đáp, trước sóng… là phần kịch bản chi tiết, không bắt buộc (trong Sheet đã gom nhóm, bấm + để mở).
 - **Cột bắt buộc:** chỉ có `Món` (hoặc `Sản phẩm`). Thiếu cột nào khác thì phần đó hiện "chờ".
 - **Điểm bán:** mọi cột dạng `ĐB<số> <bước>` hoặc `Điểm bán <số> - <bước>`, bao nhiêu điểm bán cũng được. Bước: `tên`, `điểm đau`, `khuếch đại`, `giữ người xem`, `cho xem`, `vì sao`.
 - **Hỏi – đáp:** mỗi dòng trong ô là một câu. Tách bằng `|` (`Câu hỏi | trả lời`), hoặc để trang tự tách sau dấu `?` đầu tiên.

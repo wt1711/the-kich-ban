@@ -112,6 +112,9 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tag{color:var(--mute);margin:6px 0 0}
 
 .db{padding:18px 0 4px}
+.sum{padding:18px 0 6px;border-bottom:1px solid var(--line)}
+.sum p{margin:4px 0 0;font-size:17.5px;line-height:1.6}
+.sum-big{font-size:clamp(20px,5.6vw,24px);line-height:1.5;margin:16px 0 0}
 .db-k{color:var(--mute);font-size:14px}
 .db h3{font-size:18px;line-height:1.4;font-weight:500;margin:2px 0 6px}
 .steps{list-style:none;margin:0;padding:0}
@@ -184,6 +187,7 @@ const W = h => `<div class="wrap">${h}</div>`;
    - Cột lạ bị bỏ qua; cột thiếu coi như trống (hiện "chờ"), trang không vỡ. */
 const norm = s => clean(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/[–—:_()]/g, " ").replace(/\s+/g, " ").trim();
 const FIELDS = [ // thứ tự = độ ưu tiên; mỗi cột chỉ gán cho một trường
+  ["tomtat", ["tom tat", "gioi thieu"]],
   ["cam",  ["khong duoc", "cam noi", "khong noi"]],
   ["khop", ["ai khong", "khong hop"]],
   ["mua",  ["neu chi", "mua mot", "chi mua"]],
@@ -235,10 +239,11 @@ function parse(values){
     const diemBan = dbKeys.map(k => Object.fromEntries(STEP.map(([s]) => [s, db[k][s] === undefined ? "" : clean(r[db[k][s]])])))
       .filter(d => Object.values(d).some(Boolean));
     const p = { id: "m" + n, ten: get(r, "mon"), nhan: get(r, "nhan"), ngay: dateText(get(r, "ngay")), dung: get(r, "dung"),
-      mota: get(r, "mota"), anh: get(r, "anh"), loai: get(r, "loai"), diemBan, hoi: pairs(get(r, "hoi")), mua: get(r, "mua"), khop: get(r, "khop"),
+      tomtat: get(r, "tomtat"), mota: get(r, "mota"), anh: get(r, "anh"), loai: get(r, "loai"), diemBan, hoi: pairs(get(r, "hoi")), mua: get(r, "mua"), khop: get(r, "khop"),
       cam: items(get(r, "cam")), song: items(get(r, "song")), deY: items(get(r, "deY")) };
     const all = [...diemBan.flatMap(Object.values), ...p.hoi.flatMap(x => [x.q, x.a]), p.mua, p.khop, ...p.cam, ...p.song];
-    p.status = !all.some(x => !isWait(x)) ? "none" : (all.some(isWait) || diemBan.length < 2) ? "pend" : "ok";
+    const script = all.some(x => !isWait(x)), sum = !isWait(p.tomtat);
+    p.status = !script ? (sum ? "sum" : "none") : (all.some(isWait) || diemBan.length < 2) ? "pend" : "ok";
     return p;
   });
 }
@@ -283,7 +288,7 @@ function rows(){
   const groups = new Map();   // nhãn A→Z, món trong nhãn A→Z
   L.forEach(p => { const g = p.nhan || "Khác"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); });
   const saved = L.filter(p => BM.has(bmKey(p)));
-  const st = { ok:'<span class="st ok">xong</span>', pend:'<span class="st pend">đang soạn</span>', none:"" };
+  const st = { ok:'<span class="st ok">xong</span>', pend:'<span class="st pend">đang soạn</span>', sum:'<span class="st">có tóm tắt</span>', none:"" };
   const row = p => { const on = BM.has(bmKey(p)); return `<div class="row"><button class="open" data-id="${p.id}"><span class="thumb">${thumb(p)}</span><b>${esc(p.ten)}</b>
       <span class="side">${esc(p.ngay)}${st[p.status]}</span></button><button class="bm" data-id="${p.id}" aria-pressed="${on}" aria-label="${on ? "Bỏ lưu" : "Lưu"} ${esc(p.ten)}">${bmIcon(on)}</button></div>`; };
   $("rows").innerHTML = !L.length ? `<p class="empty">Không có món nào khớp.</p>`
@@ -313,8 +318,8 @@ addEventListener("popstate", e => {
 function render(){
   const p = cur;
   const hero = imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="${esc(p.ten)}" onerror="this.remove()">` : "";
-  const on = BM.has(bmKey(p));
-  app.innerHTML = W(`<div class="top"><span></span><h1>${esc(p.nhan || "Kịch bản")}</h1><button class="circ" id="bmd" aria-pressed="${on}" aria-label="${on ? "Bỏ lưu" : "Lưu"} món này">${bmIcon(on)}</button></div>
+  const saved = BM.has(bmKey(p));
+  app.innerHTML = W(`<div class="top"><span></span><h1>${esc(p.nhan || "Kịch bản")}</h1><button class="circ" id="bmd" aria-pressed="${saved}" aria-label="${saved ? "Bỏ lưu" : "Lưu"} món này">${bmIcon(saved)}</button></div>
     ${mode === "hoc" ? `<div class="hero">${hero || `<div class="bottle"><b>${esc((p.nhan || p.ten).toUpperCase())}</b><span>${esc(p.dung)}</span></div>`}</div>` : ""}
     <div class="name${mode === "hoc" ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
     <p class="tag">${esc(p.mota || [p.nhan, p.ngay && "quay " + p.ngay].filter(Boolean).join(" · "))}</p>
@@ -328,16 +333,20 @@ function render(){
 }
 function hoc(){
   const p = cur, L = [["dau","Điểm đau"],["kd","Khuếch đại"],["giu","Giữ người xem"],["xem","Cho xem trên sóng"],["vs","Vì sao được"]];
-  $("pane").innerHTML = p.diemBan.map((d, i) => `<section class="db"><div class="db-k">Điểm bán ${i + 1}</div><h3>${show(d.ten)}</h3>
+  $("pane").innerHTML = (p.tomtat ? `<section class="sum"><div class="db-k">Tóm tắt</div><p>${show(p.tomtat)}</p></section>` : "")
+    + p.diemBan.map((d, i) => `<section class="db"><div class="db-k">Điểm bán ${i + 1}</div><h3>${show(d.ten)}</h3>
       <ol class="steps">${L.map(([k, t], j) => `<li><span class="n">${j + 1}</span><div><span class="lab">${t}</span>${show(d[k])}</div></li>`).join("")}</ol></section>`).join("")
     + (p.hoi.length ? `<h4>Hỏi Chi trước khi chốt</h4>${p.hoi.map(x => `<div class="qa"><div class="q">${esc(x.q)}</div>${show(x.a)}</div>`).join("")}` : "")
-    + `<h4>Nếu chỉ mua một món</h4><p class="txt">${show(p.mua)}</p><h4>Ai không hợp</h4><p class="txt">${show(p.khop)}</p>`
+    + (p.mua ? `<h4>Nếu chỉ mua một món</h4><p class="txt">${show(p.mua)}</p>` : "")
+    + (p.khop ? `<h4>Ai không hợp</h4><p class="txt">${show(p.khop)}</p>` : "")
     + (p.cam.length ? `<h4>Không được nói</h4><ul class="no">${p.cam.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
     + (p.deY.length ? `<h4>Khi quay review, để ý</h4><ul class="ul">${p.deY.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
-  setBar("Điểm bán", `${p.diemBan.length} điểm · ${p.hoi.length} câu hỏi`, "Ôn ngay", () => { mode = "on"; render(); }, true);
+  const info = [p.diemBan.length && `${p.diemBan.length} điểm bán`, p.hoi.length && `${p.hoi.length} câu hỏi`].filter(Boolean).join(" · ");
+  setBar(info ? "Kịch bản" : "", info, "Ôn ngay", () => { mode = "on"; render(); }, true);
 }
 function build(){
   cards = [];
+  if (cur.tomtat && !isWait(cur.tomtat)) cards.push({ k:"Tóm tắt", q:"Tóm tắt món này trong 30 giây?", a:cur.tomtat });
   cur.diemBan.forEach((d, i) => {
     const k = `Điểm bán ${i + 1}`;
     cards.push({ k, q:"Điểm bán này là gì?", a:d.ten }, { k, q:"Khách đang khổ vì điều gì?", a:d.dau },
@@ -364,7 +373,8 @@ function on(){
 }
 function song(){
   const p = cur;
-  $("pane").innerHTML = p.song.length ? `<ol class="kw">${p.song.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<div class="msg">Chưa có từ khóa trước sóng.</div>`;
+  $("pane").innerHTML = p.song.length ? `<ol class="kw">${p.song.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`
+    : p.tomtat ? `<p class="sum-big">${show(p.tomtat)}</p>` : `<div class="msg">Chưa có từ khóa trước sóng.</div>`;
   setBar("Nhớ", p.cam[0] || "Chỉ nói điều Chi đã dùng thử", "Ôn lại", () => { mode = "on"; build(); render(); }, true);
 }
 

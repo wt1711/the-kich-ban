@@ -176,8 +176,11 @@ const RANGE = "Kịch bản!A1:Z300";
 const SERVER = "Google Sheets", TOOL = "get_values";
 /* Chưa live: trang món chỉ hiện Tóm tắt. Đổi thành true để hiện lại các tab Kịch bản / Ôn / Trước sóng (các cột cũ vẫn trong Sheet). */
 const SHOW_SCRIPT = false;
-/* Mã shop Shopee (nếu mọi món cùng một shop). Có mã shop + cột "Mã Shopee" thì ghép link sản phẩm; cột "Link Shopee" luôn được ưu tiên. */
-const SHOPEE_SHOP = "";
+/* Mã shop Shopee chính hãng theo nhãn (tra 28/12/2026). Nút Shopee mở ô tìm kiếm trong shop này theo tên món.
+   Không ghép link từ cột "Mã Shopee": mã trong danh sách SIGNÉ có chỗ lệch với tên món. Cột "Link Shopee" luôn được ưu tiên. */
+const SHOPEE_SHOPS = { "Arencia":"1370697851", "TFIT":"1224696340", "Cosnori":"717966352", "Beplain":"468195803", "Snow2plus":"1356235134",
+  "Numbuzin":"989076281", "Some By Mi":"853507050", "VT":"537771727", "d'Alba":"562665255", "Klairs":"1653671112",
+  "Torriden":"436346871", "Fully":"495475076", "Dr.Althea":"211749920" };
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9R-ShdU1S0y_zU3PAvZCSHK6EoTQ6D_JgZRCQ34Jo0nH8j7Lm5JYX_7n223agSwgPwadwJl6wfRY8/pub?gid=3&single=true&output=csv";
 const LIVE_URL = "https://script.google.com/macros/s/AKfycbwmnIOuAaf6d7nO9O2HJzlmv3lhyf9mhdaFGbFDuUU3KFig0ge0zoChbUu2U88Urc5U/exec";   // Apps Script đọc tab "Kịch bản" ngay lúc gọi
 
@@ -327,8 +330,9 @@ addEventListener("popstate", e => {
 const has = s => !!clean(s);
 function shopee(p){   // { url, exact }: link sản phẩm nếu biết, không thì trang tìm kiếm Shopee
   if (/^https:\/\/([a-z0-9-]+\.)*shopee\.vn\//i.test(p.link)) return { url: p.link, exact: true };
-  if (SHOPEE_SHOP && /^\d{5,}$/.test(p.ma)) return { url: `https://shopee.vn/product/${SHOPEE_SHOP}/${p.ma}`, exact: true };
-  return { url: "https://shopee.vn/search?keyword=" + encodeURIComponent(`${p.nhan} ${p.ten}`.replace(/\(.*?\)/g, "").trim()), exact: false };
+  const kw = encodeURIComponent(p.ten.replace(/\(.*?\)/g, "").trim()), shop = SHOPEE_SHOPS[p.nhan];
+  if (shop) return { url: `https://shopee.vn/shop/${shop}/search?keyword=${kw}`, exact: false, shop: true };
+  return { url: "https://shopee.vn/search?keyword=" + encodeURIComponent(`${p.nhan} `) + kw, exact: false };
 }
 function sumHtml(t){   // mỗi dòng một ý; "Nhãn: nội dung" thành nhãn nhỏ + nội dung
   return clean(t).split("\n").map(l => l.trim()).filter(Boolean).map(l => {
@@ -356,7 +360,7 @@ function render(){
     <div class="name${big ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
     ${p.mota ? `<p class="tag">${esc(p.mota)}</p>` : ""}
     ${meta ? `<p class="tag">${esc(meta)}</p>` : ""}
-    ${(s => `<a class="shop" href="${esc(s.url)}" target="_blank" rel="noopener">${s.exact ? "Xem trên Shopee" : "Tìm trên Shopee"} <span aria-hidden="true">↗</span></a>`)(shopee(p))}
+    ${(s => `<a class="shop" href="${esc(s.url)}" target="_blank" rel="noopener">${s.exact ? "Xem trên Shopee" : s.shop ? "Tìm trong shop chính hãng" : "Tìm trên Shopee"} <span aria-hidden="true">↗</span></a>`)(shopee(p))}
     ${big && has(p.tomtat) ? `<section class="sum">${sumHtml(p.tomtat)}</section>` : ""}
     ${tabs.length > 1 ? `<div class="tabs">${tabs.map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>` : ""}
     <div id="pane"></div>`);

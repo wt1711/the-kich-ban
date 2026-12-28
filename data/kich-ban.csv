@@ -1,5 +1,7 @@
-Món,Nhãn,Tóm tắt (2–3 câu: món này là gì · hợp với ai · Chi thích nhất điều gì),Ngày quay,ĐB1 tên,ĐB1 điểm đau,ĐB1 khuếch đại,ĐB1 giữ người xem,ĐB1 cho xem trên sóng,ĐB1 vì sao,ĐB2 tên,ĐB2 điểm đau,ĐB2 khuếch đại,ĐB2 giữ người xem,ĐB2 cho xem trên sóng,ĐB2 vì sao,Hỏi – đáp (mỗi dòng: Hỏi | đáp),Nếu chỉ mua một món,Ai không hợp,Không được nói (mỗi dòng một câu),Trước sóng (mỗi dòng một từ khóa),Để ý khi quay review,Dung tích,Mô tả ngắn,Ảnh (link https hoặc img/...),Phân loại,Mã Shopee
-Kem lót Silk Veil,TFIT,,29/12,"Nền mịn, lỗ chân lông đỡ lộ","Đánh kem nền trực tiếp lên da, lỗ chân lông vùng mũi, má vẫn lộ, nền bám không đều.","Soi gương thang máy hay chụp ảnh gần là thấy rõ từng chấm ở mũi, dù mình đã đánh nền kỹ.","Mọi người ở lại xem Chi thử nửa mặt có, nửa mặt không nha.","Thoa kem lót một bên mặt, để trống bên kia, đánh nền cả hai bên rồi đưa sát camera cho mọi người so.","[chờ phiếu: thành phần, cách kem lót tạo lớp mịn]",Giữ lớp nền đến chiều,[chờ cảm nhận của Chi: lớp nền bình thường của Chi xuống tông lúc mấy giờ],"Sáng đi làm còn đẹp, ba giờ chiều có cuộc hẹn thì mũi đã bóng, nền loang.",Chi kể mọi người nghe hôm Chi đeo cả ngày nha.,[chờ cảm nhận của Chi: ảnh hoặc kể lại sau 4–5 tiếng],[chờ phiếu],"Da dầu dùng được không Chi? | [chờ cảm nhận của Chi + phiếu]
+Món,Nhãn,Tóm tắt (mỗi dòng một ý — Công dụng: … / Điểm bán 1: … / Điểm bán 2: … / Hợp với: …),Ngày quay,ĐB1 tên,ĐB1 điểm đau,ĐB1 khuếch đại,ĐB1 giữ người xem,ĐB1 cho xem trên sóng,ĐB1 vì sao,ĐB2 tên,ĐB2 điểm đau,ĐB2 khuếch đại,ĐB2 giữ người xem,ĐB2 cho xem trên sóng,ĐB2 vì sao,Hỏi – đáp (mỗi dòng: Hỏi | đáp),Nếu chỉ mua một món,Ai không hợp,Không được nói (mỗi dòng một câu),Trước sóng (mỗi dòng một từ khóa),Để ý khi quay review,Dung tích,Mô tả ngắn,Ảnh (link https hoặc img/...),Phân loại,Mã Shopee
+Kem lót Silk Veil,TFIT,"Công dụng: kem lót che lỗ chân lông, dưỡng ẩm, cho lớp nền mịn (theo mô tả của hãng)
+Điểm bán 1: Nền mịn, lỗ chân lông đỡ lộ
+Điểm bán 2: Giữ lớp nền đến chiều",29/12,"Nền mịn, lỗ chân lông đỡ lộ","Đánh kem nền trực tiếp lên da, lỗ chân lông vùng mũi, má vẫn lộ, nền bám không đều.","Soi gương thang máy hay chụp ảnh gần là thấy rõ từng chấm ở mũi, dù mình đã đánh nền kỹ.","Mọi người ở lại xem Chi thử nửa mặt có, nửa mặt không nha.","Thoa kem lót một bên mặt, để trống bên kia, đánh nền cả hai bên rồi đưa sát camera cho mọi người so.","[chờ phiếu: thành phần, cách kem lót tạo lớp mịn]",Giữ lớp nền đến chiều,[chờ cảm nhận của Chi: lớp nền bình thường của Chi xuống tông lúc mấy giờ],"Sáng đi làm còn đẹp, ba giờ chiều có cuộc hẹn thì mũi đã bóng, nền loang.",Chi kể mọi người nghe hôm Chi đeo cả ngày nha.,[chờ cảm nhận của Chi: ảnh hoặc kể lại sau 4–5 tiếng],[chờ phiếu],"Da dầu dùng được không Chi? | [chờ cảm nhận của Chi + phiếu]
 Thoa bao nhiêu là đủ? | [chờ phiếu: lượng dùng nhà sản xuất ghi]
 Dùng trước hay sau kem chống nắng? | Chống nắng trước, đợi khô rồi mới kem lót, sau đó mới nền.","[chờ: nếu chỉ chọn một món trong bộ nền, Chi chọn món nào và vì sao]",[chờ phiếu + cảm nhận],"Không nói ""xóa"", ""se khít"" lỗ chân lông vĩnh viễn
 Không nói ""tốt nhất"", ""100%""","Nửa mặt có – nửa mặt không
@@ -10,7 +12,9 @@ Chi đã đeo cả ngày","Sau 4–5 tiếng, vùng chữ T có bóng dầu khô
 Lỗ chân lông ở mũi, má trông thế nào trước và sau
 Kem nền bám có đều hơn không, có bị vón không
 Da Chi có khô căng hay bí không",30ml,,img/01-kem-lot-silk-veil.jpg,có mẫu 1.5ml,55065760904
-Phấn phủ kiềm dầu,TFIT,,31/12,Lì mà không mốc,"Phấn phủ kiềm dầu hay làm mặt khô, mốc, lộ vân da, nhất là quanh mũi.","Đứng dưới đèn văn phòng hay lên ảnh là thấy mặt xám, như phủ một lớp bột.",Chi phủ thử lên tay cho mọi người nhìn gần nha.,"Thoa nền lên mu bàn tay, phủ phấn một nửa, đưa sát camera và nghiêng dưới đèn.",[chờ phiếu],Dặm lại giữa ngày,"Bóng dầu giữa ngày, dặm thêm phấn thì lớp nền dày lên, thành mảng.","Trước buổi hẹn tối mở gương ra dặm, càng dặm càng loang.","Cái này Chi đã thử lúc chiều, Chi kể nha.",[chờ cảm nhận của Chi: dặm lại thấy thế nào],[chờ phiếu],"Tông 02 hợp da nào? | [chờ: Chi so trên da mình rồi nói thật]
+Phấn phủ kiềm dầu,TFIT,"Công dụng: phấn phủ kiềm dầu cho da dầu, chống nước (theo mô tả của hãng)
+Điểm bán 1: Lì mà không mốc
+Điểm bán 2: Dặm lại giữa ngày không bị thành mảng",31/12,Lì mà không mốc,"Phấn phủ kiềm dầu hay làm mặt khô, mốc, lộ vân da, nhất là quanh mũi.","Đứng dưới đèn văn phòng hay lên ảnh là thấy mặt xám, như phủ một lớp bột.",Chi phủ thử lên tay cho mọi người nhìn gần nha.,"Thoa nền lên mu bàn tay, phủ phấn một nửa, đưa sát camera và nghiêng dưới đèn.",[chờ phiếu],Dặm lại giữa ngày,"Bóng dầu giữa ngày, dặm thêm phấn thì lớp nền dày lên, thành mảng.","Trước buổi hẹn tối mở gương ra dặm, càng dặm càng loang.","Cái này Chi đã thử lúc chiều, Chi kể nha.",[chờ cảm nhận của Chi: dặm lại thấy thế nào],[chờ phiếu],"Tông 02 hợp da nào? | [chờ: Chi so trên da mình rồi nói thật]
 Da khô dùng được không? | [chờ phiếu + cảm nhận]",[chờ],[chờ],"Không hứa ""kiềm dầu cả ngày"" nếu chưa thử cả ngày
 Không nói ""trị"" da dầu","Phủ nửa mu bàn tay
 Nghiêng dưới đèn
@@ -20,7 +24,10 @@ Tông 02 Skin Beige","Phủ xong có bị mốc, lộ vân da không
 Sau mấy tiếng thì bắt đầu bóng lại
 Dặm lại giữa ngày có bị thành mảng không
 Tông 02 Skin Beige có hợp da Chi không","7g, 02 Skin Beige",,img/02-phan-phu-kiem-dau.jpg,"02 Skin Beige; có 01 White, 05 Baby Pink",55763319159
-Xịt khóa nền 24ON Power Stay,Cosnori,,02/01,Nền không dính khẩu trang,"Đeo khẩu trang một lúc, tháo ra là nền dính hết vào khẩu trang, sống mũi loang.",Vừa tới chỗ hẹn tháo khẩu trang ra thì mặt mỗi chỗ một màu.,Chi làm thử với khăn giấy ngay đây nha.,"Thoa nền lên hai vệt trên tay, xịt một vệt, đợi khô, rồi áp khăn giấy lên cả hai cho mọi người so.",[chờ phiếu],Ra mồ hôi vẫn giữ,[chờ cảm nhận của Chi: hôm nắng hoặc lúc vận động],"Trời Sài Gòn ra đường mười phút là mồ hôi, nền trôi theo.",Chi kể hôm Chi thử ngoài trời nha.,[chờ cảm nhận của Chi],[chờ phiếu],"Xịt bao xa, mấy lần? | [chờ phiếu: cách dùng nhà sản xuất ghi]
+Xịt khóa nền 24ON Power Stay,Cosnori,"Công dụng: xịt khóa giữ lớp trang điểm (theo mô tả của hãng)
+Điểm bán 1: Nền không dính khẩu trang
+Điểm bán 2: Ra mồ hôi vẫn giữ nền
+Nhớ: không hứa giữ nền 24 tiếng dù tên có «24»",02/01,Nền không dính khẩu trang,"Đeo khẩu trang một lúc, tháo ra là nền dính hết vào khẩu trang, sống mũi loang.",Vừa tới chỗ hẹn tháo khẩu trang ra thì mặt mỗi chỗ một màu.,Chi làm thử với khăn giấy ngay đây nha.,"Thoa nền lên hai vệt trên tay, xịt một vệt, đợi khô, rồi áp khăn giấy lên cả hai cho mọi người so.",[chờ phiếu],Ra mồ hôi vẫn giữ,[chờ cảm nhận của Chi: hôm nắng hoặc lúc vận động],"Trời Sài Gòn ra đường mười phút là mồ hôi, nền trôi theo.",Chi kể hôm Chi thử ngoài trời nha.,[chờ cảm nhận của Chi],[chờ phiếu],"Xịt bao xa, mấy lần? | [chờ phiếu: cách dùng nhà sản xuất ghi]
 Tên có ""24"" là giữ được 24 tiếng hả Chi? | Tên sản phẩm là vậy, còn Chi chỉ nói điều Chi đã thử: [chờ số giờ Chi thử thật].",[chờ],[chờ],"Không hứa giữ nền 24 tiếng dù tên có ""24""
 Không nói ""chống nước hoàn toàn""","Hai vệt nền trên tay
 Áp khăn giấy
@@ -62,7 +69,7 @@ Miếng dán kim Magiê,Snow2plus,,20/03,,,,,,,,,,,,,,,,,,,10 miếng,,https://c
 Sáp dưỡng Peptide Gua Sha,Klairs,,23/03,,,,,,,,,,,,,,,,,,,15g,,img/33-sap-duong-peptide-gua-sha.jpg,,50313018401
 Mặt nạ nâng cơ No.9,Numbuzin,,25/03,,,,,,,,,,,,,,,,,,,4 miếng + dây,,img/34-mat-na-nang-co-no-9.jpg,,47916596941
 Serum dưỡng mi,Cosnori,,27/03,,,,,,,,,,,,,,,,,,,10g,,img/35-serum-duong-mi.jpg,,
-NAD⁺ Booster Shot,Arencia,,,,,,,,"[Theo nhãn, chưa qua phiếu: NAD⁺ complex 5% + Resveratrol; hãng ghi «Revitalizing and boosting»]",,,,,,,Dùng cho vùng mắt được không? | [Nhãn ghi «Face and eye moisturizer»; chờ phiếu xác nhận cách dùng quanh mắt],,,"Không nói trị, chữa, khỏi
+NAD⁺ Booster Shot,Arencia,Công dụng: kem dưỡng cho mặt và vùng mắt; NAD⁺ complex 5% + Resveratrol (theo nhãn),,,,,,,"[Theo nhãn, chưa qua phiếu: NAD⁺ complex 5% + Resveratrol; hãng ghi «Revitalizing and boosting»]",,,,,,,Dùng cho vùng mắt được không? | [Nhãn ghi «Face and eye moisturizer»; chờ phiếu xác nhận cách dùng quanh mắt],,,"Không nói trị, chữa, khỏi
 Không nói «trẻ hoá tế bào», «đảo ngược lão hoá»
 Không nói NAD⁺ thay được thuốc hay thực phẩm bổ sung",,"Kết cấu và màu tím của kem khi thoa
 Thấm nhanh hay để lại lớp bóng

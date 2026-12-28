@@ -112,8 +112,10 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tag{color:var(--mute);margin:6px 0 0}
 
 .db{padding:18px 0 4px}
-.sum{padding:18px 0 6px;border-bottom:1px solid var(--line)}
-.sum p{margin:4px 0 0;font-size:17.5px;line-height:1.6}
+.sum{background:var(--panel);border-radius:var(--r);padding:6px 18px;margin-top:18px}
+.si{padding:12px 0;border-bottom:1px solid var(--line)}
+.si:last-child{border-bottom:0}
+.si p{margin:2px 0 0;font-size:17px;line-height:1.55}
 .sum-big{font-size:clamp(20px,5.6vw,24px);line-height:1.5;margin:16px 0 0}
 .db-k{color:var(--mute);font-size:14px}
 .db h3{font-size:18px;line-height:1.4;font-weight:500;margin:2px 0 6px}
@@ -170,6 +172,8 @@ h4{font-size:16.5px;font-weight:500;margin:28px 0 6px}
 const SHEET = "1wXTG_-k3MtHiOfGAmNXMtdoxpzqHqXLTD0CL0H9rZiw";
 const RANGE = "Kịch bản!A1:Z300";
 const SERVER = "Google Sheets", TOOL = "get_values";
+/* Chưa live: trang món chỉ hiện Tóm tắt. Đổi thành true để hiện lại các tab Kịch bản / Ôn / Trước sóng (các cột cũ vẫn trong Sheet). */
+const SHOW_SCRIPT = false;
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9R-ShdU1S0y_zU3PAvZCSHK6EoTQ6D_JgZRCQ34Jo0nH8j7Lm5JYX_7n223agSwgPwadwJl6wfRY8/pub?gid=3&single=true&output=csv";
 const LIVE_URL = "https://script.google.com/macros/s/AKfycbwmnIOuAaf6d7nO9O2HJzlmv3lhyf9mhdaFGbFDuUU3KFig0ge0zoChbUu2U88Urc5U/exec";   // Apps Script đọc tab "Kịch bản" ngay lúc gọi
 
@@ -243,7 +247,7 @@ function parse(values){
       cam: items(get(r, "cam")), song: items(get(r, "song")), deY: items(get(r, "deY")) };
     const all = [...diemBan.flatMap(Object.values), ...p.hoi.flatMap(x => [x.q, x.a]), p.mua, p.khop, ...p.cam, ...p.song];
     const script = all.some(x => !isWait(x)), sum = !isWait(p.tomtat);
-    p.status = !script ? (sum ? "sum" : "none") : (all.some(isWait) || diemBan.length < 2) ? "pend" : "ok";
+    p.status = !SHOW_SCRIPT ? (sum ? "sum" : "none") : !script ? (sum ? "sum" : "none") : (all.some(isWait) || diemBan.length < 2) ? "pend" : "ok";
     return p;
   });
 }
@@ -316,8 +320,15 @@ addEventListener("popstate", e => {
   if (p) { cur = p; mode = "hoc"; build(); render(); } else list();
 });
 const has = s => !!clean(s);
+function sumHtml(t){   // mỗi dòng một ý; "Nhãn: nội dung" thành nhãn nhỏ + nội dung
+  return clean(t).split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^([^:]{1,32}):\s*(.+)$/);
+    return m ? `<div class="si"><span class="lab">${esc(m[1])}</span><p>${show(m[2])}</p></div>` : `<div class="si"><p>${show(l.replace(/^[-•]\s*/, ""))}</p></div>`;
+  }).join("");
+}
 function tabsOf(p){   // chỉ hiện tab có nội dung
   const t = [];
+  if (!SHOW_SCRIPT) return t;
   if (p.diemBan.length || p.hoi.length || has(p.mua) || has(p.khop) || p.cam.length || p.deY.length) t.push(["hoc", "Kịch bản"]);
   if (cards.length >= 2) t.push(["on", "Ôn"]);
   if (p.song.length) t.push(["song", "Trước sóng"]);
@@ -335,7 +346,7 @@ function render(){
     <div class="name${big ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
     ${p.mota ? `<p class="tag">${esc(p.mota)}</p>` : ""}
     ${meta ? `<p class="tag">${esc(meta)}</p>` : ""}
-    ${big && has(p.tomtat) ? `<section class="sum"><p>${show(p.tomtat)}</p></section>` : ""}
+    ${big && has(p.tomtat) ? `<section class="sum">${sumHtml(p.tomtat)}</section>` : ""}
     ${tabs.length > 1 ? `<div class="tabs">${tabs.map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>` : ""}
     <div id="pane"></div>`);
   $("bmd").onclick = () => { const on = toggleBm(p); const b = $("bmd"); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", (on ? "Bỏ lưu" : "Lưu") + " món này"); b.innerHTML = bmIcon(on); toast(on ? "Đã lưu món này" : "Đã bỏ lưu"); };

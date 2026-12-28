@@ -37,7 +37,7 @@ Nhận cột nào thì xem `FIELDS` và `STEP` trong `index.html`.
 
 ## Theme "Chi chọn kỹ" (v2)
 
-Theo mẫu trang sản phẩm mỹ phẩm: nền cát ấm, chữ đen, nút tròn trắng, tab gạch chân, thanh đen ở đáy với nút bo tròn. Khối biến ở đầu `<style>`: `--bg`, `--panel`, `--ink`, `--mute`, `--line`, `--bar`/`--bar-ink`, `--pill`/`--pill-ink`, `--bottle`, `--wait`/`--wait-bg`. Font Be Vietnam Pro. Có sẵn sáng và tối. Trang mới chép nguyên khối này.
+Theo mẫu trang sản phẩm mỹ phẩm: nền cát ấm, chữ đen, nút tròn trắng, tab gạch chân, thanh đen ở đáy với nút bo tròn. Khối biến ở đầu `<style>`: `--bg`, `--panel`, `--ink`, `--mute`, `--line`, `--bar`/`--bar-ink`, `--pill`/`--pill-ink`, `--bottle`, `--wait`/`--wait-bg`. `--soft` là màu chữ đọc dài (tóm tắt), dịu hơn `--ink`. Font Be Vietnam Pro. Có sẵn sáng và tối; nút tròn bên trái trang đầu đổi nền theo vòng theo máy → sáng → tối (lưu trong máy, khoá `kb-theme`). Chữ chính đạt tương phản ≥ 7:1, chữ phụ ≥ 5:1 ở cả hai nền. Trang mới chép nguyên khối này.
 
 ## Dùng như app (PWA)
 

@@ -6,6 +6,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eedfc8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1712" media="(prefers-color-scheme: dark)">
+<script>/* Nền: "light" / "dark" chọn tay, không có = theo máy. Chạy trước khi vẽ để không nháy màu. */
+function applyTheme(t){ const r = document.documentElement; t ? r.dataset.theme = t : delete r.dataset.theme;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { if (!m.dataset.c) m.dataset.c = m.content; m.content = t ? (t === "dark" ? "#1b1712" : "#eedfc8") : m.dataset.c; }); }
+try { applyTheme(JSON.parse(localStorage.getItem("kb-theme"))); } catch {}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kịch bản">
@@ -36,7 +40,7 @@
   --bg:light-dark(#eedfc8,#1b1712);       /* nền cát */
   --panel:light-dark(#e4d0b2,#262019);    /* khối ảnh, thẻ ôn */
   --ink:light-dark(#2e2620,#e8ddcc);      /* chữ chính */
-  --mute:light-dark(#7a6d5d,#a3957f);     /* chữ phụ */
+  --mute:light-dark(#5e5245,#a3957f);     /* chữ phụ (nền sáng đủ tương phản 5:1 cả trong thẻ) */
   --soft:light-dark(#463b31,#d2c6b3);     /* chữ đọc dài (tóm tắt), dịu hơn --ink */
   --line:light-dark(#d3bf9f,#3b3229);     /* gạch, viền */
   --bar:light-dark(#111,#f3eadc);         /* thanh đáy */
@@ -297,17 +301,25 @@ const thumb = p => imgOk(p.anh) ? `<img src="${esc(small(p.anh))}" alt="" loadin
 
 function list(){
   cur = null; window.scrollTo(0, 0);
-  app.innerHTML = W(`<div class="top"><span></span><h1>Chi chọn kỹ</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
+  app.innerHTML = W(`<div class="top"><button class="circ" id="th"></button><h1>Chi chọn kỹ</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
     <div class="hello"><h2>Thẻ kịch bản</h2></div>
     <input id="s" type="search" placeholder="Tìm món hoặc nhãn" value="${esc(q)}" aria-label="Tìm món" autocomplete="off">
     <div id="rows"></div>`);
   $("rl").onclick = reload;
+  themeBtn(); $("th").onclick = () => { const t = THEMES[(THEMES.indexOf(store("kb-theme", null)) + 1) % THEMES.length]; keep("kb-theme", t); applyTheme(t); themeBtn(); toast("Nền: " + THEME_NAME[t]); };
   $("s").oninput = e => { q = e.target.value; rows(); };
   rows();
   bar.hidden = true;
 }
 const store = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const THEMES = [null, "light", "dark"], THEME_NAME = { null: "theo máy", light: "sáng", dark: "tối" };   // nút đổi nền ở trang đầu, bấm vòng: theo máy → sáng → tối
+const THEME_ICON = { null: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  dark: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' };
+function themeBtn(){ const t = store("kb-theme", null), b = $("th"); if (!b) return;
+  b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${THEME_ICON[t]}</svg>`;
+  b.setAttribute("aria-label", `Nền: ${THEME_NAME[t]}. Bấm để đổi`); }
 const BM = new Set(store("kb-bm", []));       // món đã lưu (giữ trong máy, theo nhãn + tên)
 const OPEN = new Set(store("kb-open", []));   // nhóm nhãn đang mở
 const bmKey = p => norm((p.nhan || "") + "|" + p.ten);

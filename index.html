@@ -315,45 +315,61 @@ addEventListener("popstate", e => {
   const p = e.state?.id && DATA.find(x => x.id === e.state.id);
   if (p) { cur = p; mode = "hoc"; build(); render(); } else list();
 });
+const has = s => !!clean(s);
+function tabsOf(p){   // chỉ hiện tab có nội dung
+  const t = [];
+  if (p.diemBan.length || p.hoi.length || has(p.mua) || has(p.khop) || p.cam.length || p.deY.length) t.push(["hoc", "Kịch bản"]);
+  if (cards.length >= 2) t.push(["on", "Ôn"]);
+  if (p.song.length) t.push(["song", "Trước sóng"]);
+  return t;
+}
 function render(){
-  const p = cur;
+  const p = cur, tabs = tabsOf(p);
+  if (!tabs.some(([m]) => m === mode)) mode = tabs[0]?.[0] || "";
+  const big = !mode || mode === "hoc";
   const hero = imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="${esc(p.ten)}" onerror="this.remove()">` : "";
   const saved = BM.has(bmKey(p));
+  const meta = [p.ngay && "Quay " + p.ngay, p.loai && "Phân loại: " + p.loai].filter(Boolean).join(" · ");
   app.innerHTML = W(`<div class="top"><span></span><h1>${esc(p.nhan || "Kịch bản")}</h1><button class="circ" id="bmd" aria-pressed="${saved}" aria-label="${saved ? "Bỏ lưu" : "Lưu"} món này">${bmIcon(saved)}</button></div>
-    ${mode === "hoc" ? `<div class="hero">${hero || `<div class="bottle"><b>${esc((p.nhan || p.ten).toUpperCase())}</b><span>${esc(p.dung)}</span></div>`}</div>` : ""}
-    <div class="name${mode === "hoc" ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
-    <p class="tag">${esc(p.mota || [p.nhan, p.ngay && "quay " + p.ngay].filter(Boolean).join(" · "))}</p>
-    ${p.loai ? `<p class="tag">Phân loại: ${esc(p.loai)}</p>` : ""}
-    ${p.status === "none" ? "" : `<div class="tabs">${[["hoc","Học"],["on","Ôn"],["song","Trước sóng"]].map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>`}
+    ${big ? `<div class="hero">${hero || `<div class="bottle"><b>${esc((p.nhan || p.ten).toUpperCase())}</b><span>${esc(p.dung)}</span></div>`}</div>` : ""}
+    <div class="name${big ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
+    ${p.mota ? `<p class="tag">${esc(p.mota)}</p>` : ""}
+    ${meta ? `<p class="tag">${esc(meta)}</p>` : ""}
+    ${big && has(p.tomtat) ? `<section class="sum"><p>${show(p.tomtat)}</p></section>` : ""}
+    ${tabs.length > 1 ? `<div class="tabs">${tabs.map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>` : ""}
     <div id="pane"></div>`);
   $("bmd").onclick = () => { const on = toggleBm(p); const b = $("bmd"); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", (on ? "Bỏ lưu" : "Lưu") + " món này"); b.innerHTML = bmIcon(on); toast(on ? "Đã lưu món này" : "Đã bỏ lưu"); };
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
-  if (p.status === "none") { setBar(); return; }
+  if (!mode) { setBar(); return; }
   ({ hoc, on, song })[mode]();
 }
-function hoc(){
+function hoc(){   // chỉ hiện phần đã điền
   const p = cur, L = [["dau","Điểm đau"],["kd","Khuếch đại"],["giu","Giữ người xem"],["xem","Cho xem trên sóng"],["vs","Vì sao được"]];
-  $("pane").innerHTML = (p.tomtat ? `<section class="sum"><div class="db-k">Tóm tắt</div><p>${show(p.tomtat)}</p></section>` : "")
-    + p.diemBan.map((d, i) => `<section class="db"><div class="db-k">Điểm bán ${i + 1}</div><h3>${show(d.ten)}</h3>
-      <ol class="steps">${L.map(([k, t], j) => `<li><span class="n">${j + 1}</span><div><span class="lab">${t}</span>${show(d[k])}</div></li>`).join("")}</ol></section>`).join("")
-    + (p.hoi.length ? `<h4>Hỏi Chi trước khi chốt</h4>${p.hoi.map(x => `<div class="qa"><div class="q">${esc(x.q)}</div>${show(x.a)}</div>`).join("")}` : "")
-    + (p.mua ? `<h4>Nếu chỉ mua một món</h4><p class="txt">${show(p.mua)}</p>` : "")
-    + (p.khop ? `<h4>Ai không hợp</h4><p class="txt">${show(p.khop)}</p>` : "")
+  $("pane").innerHTML = p.diemBan.map((d, i) => {
+      const st = L.filter(([k]) => has(d[k]));
+      return `<section class="db"><div class="db-k">Điểm bán ${i + 1}</div>${has(d.ten) ? `<h3>${show(d.ten)}</h3>` : ""}
+        ${st.length ? `<ol class="steps">${st.map(([k, t]) => `<li><span class="n">${L.findIndex(x => x[0] === k) + 1}</span><div><span class="lab">${t}</span>${show(d[k])}</div></li>`).join("")}</ol>` : ""}</section>`;
+    }).join("")
+    + (p.hoi.length ? `<h4>Hỏi Chi trước khi chốt</h4>${p.hoi.map(x => `<div class="qa"><div class="q">${esc(x.q)}</div>${has(x.a) ? show(x.a) : ""}</div>`).join("")}` : "")
+    + (has(p.mua) ? `<h4>Nếu chỉ mua một món</h4><p class="txt">${show(p.mua)}</p>` : "")
+    + (has(p.khop) ? `<h4>Ai không hợp</h4><p class="txt">${show(p.khop)}</p>` : "")
     + (p.cam.length ? `<h4>Không được nói</h4><ul class="no">${p.cam.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
     + (p.deY.length ? `<h4>Khi quay review, để ý</h4><ul class="ul">${p.deY.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
-  const info = [p.diemBan.length && `${p.diemBan.length} điểm bán`, p.hoi.length && `${p.hoi.length} câu hỏi`].filter(Boolean).join(" · ");
-  setBar(info ? "Kịch bản" : "", info, "Ôn ngay", () => { mode = "on"; render(); }, true);
+  const canReview = tabsOf(p).some(([m]) => m === "on");
+  if (canReview) setBar("", "", "Ôn ngay", () => { mode = "on"; render(); });
+  else setBar();
 }
-function build(){
+function build(){   // thẻ ôn chỉ lấy phần đã điền
   cards = [];
-  if (cur.tomtat && !isWait(cur.tomtat)) cards.push({ k:"Tóm tắt", q:"Tóm tắt món này trong 30 giây?", a:cur.tomtat });
+  const add = (k, q, a) => { if (has(a)) cards.push({ k, q, a }); };
+  add("Tóm tắt", "Tóm tắt món này trong 30 giây?", cur.tomtat);
   cur.diemBan.forEach((d, i) => {
     const k = `Điểm bán ${i + 1}`;
-    cards.push({ k, q:"Điểm bán này là gì?", a:d.ten }, { k, q:"Khách đang khổ vì điều gì?", a:d.dau },
-               { k, q:"Chi cho xem gì trên sóng?", a:d.xem }, { k, q:"Vì sao sản phẩm làm được?", a:d.vs });
+    add(k, "Điểm bán này là gì?", d.ten); add(k, "Khách đang khổ vì điều gì?", d.dau);
+    add(k, "Chi cho xem gì trên sóng?", d.xem); add(k, "Vì sao sản phẩm làm được?", d.vs);
   });
-  cur.hoi.forEach(x => cards.push({ k:"Khách hỏi", q:`“${x.q}”`, a:x.a }));
-  if (cur.cam.length) cards.push({ k:"Nhớ", q:"Câu nào không được nói?", a:cur.cam.join(" · ") });
+  cur.hoi.forEach(x => add("Khách hỏi", `“${x.q}”`, x.a));
+  if (cur.cam.length) add("Nhớ", "Câu nào không được nói?", cur.cam.join(" · "));
   ci = 0; shown = false;
 }
 const step = d => { ci = (ci + d + cards.length) % cards.length; shown = false; on(); };

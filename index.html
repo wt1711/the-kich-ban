@@ -113,6 +113,8 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 
 .db{padding:18px 0 4px}
 .sum{background:var(--panel);border-radius:var(--r);padding:6px 18px;margin-top:18px}
+.shop{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;margin-top:12px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500}
+.shop span{color:#ee4d2d}
 .si{padding:12px 0;border-bottom:1px solid var(--line)}
 .si:last-child{border-bottom:0}
 .si p{margin:2px 0 0;font-size:17px;line-height:1.55}
@@ -174,6 +176,8 @@ const RANGE = "Kịch bản!A1:Z300";
 const SERVER = "Google Sheets", TOOL = "get_values";
 /* Chưa live: trang món chỉ hiện Tóm tắt. Đổi thành true để hiện lại các tab Kịch bản / Ôn / Trước sóng (các cột cũ vẫn trong Sheet). */
 const SHOW_SCRIPT = false;
+/* Mã shop Shopee (nếu mọi món cùng một shop). Có mã shop + cột "Mã Shopee" thì ghép link sản phẩm; cột "Link Shopee" luôn được ưu tiên. */
+const SHOPEE_SHOP = "";
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9R-ShdU1S0y_zU3PAvZCSHK6EoTQ6D_JgZRCQ34Jo0nH8j7Lm5JYX_7n223agSwgPwadwJl6wfRY8/pub?gid=3&single=true&output=csv";
 const LIVE_URL = "https://script.google.com/macros/s/AKfycbwmnIOuAaf6d7nO9O2HJzlmv3lhyf9mhdaFGbFDuUU3KFig0ge0zoChbUu2U88Urc5U/exec";   // Apps Script đọc tab "Kịch bản" ngay lúc gọi
 
@@ -201,6 +205,7 @@ const FIELDS = [ // thứ tự = độ ưu tiên; mỗi cột chỉ gán cho m�
   ["ngay", ["ngay quay", "ngay"]],
   ["loai", ["phan loai", "bien the", "mau sac"]],
   ["ma",   ["ma shopee", "item id"]],
+  ["link", ["link shopee", "link san pham"]],
   ["dung", ["dung tich", "size", "quy cach"]],
   ["mota", ["mo ta", "tagline", "slogan"]],
   ["anh",  ["anh", "hinh", "image", "photo"]],
@@ -243,7 +248,7 @@ function parse(values){
     const diemBan = dbKeys.map(k => Object.fromEntries(STEP.map(([s]) => [s, db[k][s] === undefined ? "" : clean(r[db[k][s]])])))
       .filter(d => Object.values(d).some(Boolean));
     const p = { id: "m" + n, ten: get(r, "mon"), nhan: get(r, "nhan"), ngay: dateText(get(r, "ngay")), dung: get(r, "dung"),
-      tomtat: get(r, "tomtat"), mota: get(r, "mota"), anh: get(r, "anh"), loai: get(r, "loai"), diemBan, hoi: pairs(get(r, "hoi")), mua: get(r, "mua"), khop: get(r, "khop"),
+      tomtat: get(r, "tomtat"), mota: get(r, "mota"), anh: get(r, "anh"), loai: get(r, "loai"), ma: get(r, "ma").replace(/\.0$/, ""), link: get(r, "link"), diemBan, hoi: pairs(get(r, "hoi")), mua: get(r, "mua"), khop: get(r, "khop"),
       cam: items(get(r, "cam")), song: items(get(r, "song")), deY: items(get(r, "deY")) };
     const all = [...diemBan.flatMap(Object.values), ...p.hoi.flatMap(x => [x.q, x.a]), p.mua, p.khop, ...p.cam, ...p.song];
     const script = all.some(x => !isWait(x)), sum = !isWait(p.tomtat);
@@ -320,6 +325,11 @@ addEventListener("popstate", e => {
   if (p) { cur = p; mode = "hoc"; build(); render(); } else list();
 });
 const has = s => !!clean(s);
+function shopee(p){   // { url, exact }: link sản phẩm nếu biết, không thì trang tìm kiếm Shopee
+  if (/^https:\/\/([a-z0-9-]+\.)*shopee\.vn\//i.test(p.link)) return { url: p.link, exact: true };
+  if (SHOPEE_SHOP && /^\d{5,}$/.test(p.ma)) return { url: `https://shopee.vn/product/${SHOPEE_SHOP}/${p.ma}`, exact: true };
+  return { url: "https://shopee.vn/search?keyword=" + encodeURIComponent(`${p.nhan} ${p.ten}`.replace(/\(.*?\)/g, "").trim()), exact: false };
+}
 function sumHtml(t){   // mỗi dòng một ý; "Nhãn: nội dung" thành nhãn nhỏ + nội dung
   return clean(t).split("\n").map(l => l.trim()).filter(Boolean).map(l => {
     const m = l.match(/^([^:]{1,32}):\s*(.+)$/);
@@ -346,6 +356,7 @@ function render(){
     <div class="name${big ? "" : " tight"}"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
     ${p.mota ? `<p class="tag">${esc(p.mota)}</p>` : ""}
     ${meta ? `<p class="tag">${esc(meta)}</p>` : ""}
+    ${(s => `<a class="shop" href="${esc(s.url)}" target="_blank" rel="noopener">${s.exact ? "Xem trên Shopee" : "Tìm trên Shopee"} <span aria-hidden="true">↗</span></a>`)(shopee(p))}
     ${big && has(p.tomtat) ? `<section class="sum">${sumHtml(p.tomtat)}</section>` : ""}
     ${tabs.length > 1 ? `<div class="tabs">${tabs.map(([m, t]) => `<button data-m="${m}" class="${mode === m ? "on" : ""}">${t}</button>`).join("")}</div>` : ""}
     <div id="pane"></div>`);

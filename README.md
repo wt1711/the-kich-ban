@@ -33,7 +33,9 @@ Mỗi món một dòng. Trang đọc dữ liệu kiểu "dễ tính", để sử
 
 Nhận cột nào thì xem `FIELDS` và `STEP` trong `index.html`.
 
-**Sửa ở đâu:** sửa trong tab "Kịch bản" của Sheet, bấm ↻ trên trang là thấy ngay. Code Apps Script nằm trong Sheet (Extensions › Apps Script › `kichban`); sửa code đó thì phải Deploy › Manage deployments › cập nhật phiên bản. `data/kich-ban.csv` chỉ là bản dự phòng, chụp ngày 27/12; muốn làm mới thì tải tab về dạng CSV và thay file.
+**Sửa ở đâu:** sửa trong tab "Kịch bản" của Sheet, bấm ↻ trên trang là thấy ngay. Hoặc sửa ngay trên trang: nút **Sửa** ở thanh đáy trang món mở form (Công dụng, các Điểm bán, Thành phần, Hợp với, Lưu ý, Nguồn, Link Shopee), bấm **Lưu vào Sheet** là ghi vào ô Tóm tắt và Link Shopee của đúng món đó. Lần đầu phải nhập mã sửa (lưu trong máy sau khi đúng). Nếu ô trong Sheet đã bị ai sửa sau lúc mở form, trang báo và tải bản mới, không ghi đè. Mở form rồi lưu không sửa gì thì không ghi.
+
+**Apps Script:** code ở [`apps-script/kichban.gs`](apps-script/kichban.gs), bản chạy thật nằm trong Sheet (Extensions › Apps Script › `kichban`). Sửa code thì dán lại vào đó rồi Deploy › Manage deployments › bút chì › Version: New version › Deploy (giữ nguyên link `/exec`). Mã sửa đặt ở Project Settings › Script properties › `EDIT_KEY`; đổi mã ở đó thì máy nào đang lưu mã cũ sẽ được hỏi lại. `data/kich-ban.csv` chỉ là bản dự phòng, chụp ngày 27/12; muốn làm mới thì tải tab về dạng CSV và thay file.
 
 ## Theme "Chi chọn kỹ" (v2)
 

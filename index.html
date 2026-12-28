@@ -118,6 +118,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .si{padding:12px 0;border-bottom:1px solid var(--line)}
 .si:last-child{border-bottom:0}
 .si p{margin:2px 0 0;font-size:17px;line-height:1.55}
+.si a{color:var(--ink);text-underline-offset:3px;word-break:break-all;margin-right:14px}
 .sum-big{font-size:clamp(20px,5.6vw,24px);line-height:1.5;margin:16px 0 0}
 .db-k{color:var(--mute);font-size:14px}
 .db h3{font-size:18px;line-height:1.4;font-weight:500;margin:2px 0 6px}
@@ -334,10 +335,14 @@ function shopee(p){   // { url, exact }: link sản phẩm nếu biết, không 
   if (shop) return { url: `https://shopee.vn/shop/${shop}/search?keyword=${kw}`, exact: false, shop: true };
   return { url: "https://shopee.vn/search?keyword=" + encodeURIComponent(`${p.nhan} `) + kw, exact: false };
 }
+const links = html => html.replace(/https:\/\/[^\s<"'·]+/g, u => {   // link https trong tóm tắt bấm được, hiện tên trang
+  const host = (u.match(/^https:\/\/(?:www\.)?([^/?#]+)/) || [])[1] || u;
+  return `<a href="${u}" target="_blank" rel="noopener">${host}</a>`;
+});
 function sumHtml(t){   // mỗi dòng một ý; "Nhãn: nội dung" thành nhãn nhỏ + nội dung
   return clean(t).split("\n").map(l => l.trim()).filter(Boolean).map(l => {
     const m = l.match(/^([^:]{1,32}):\s*(.+)$/);
-    return m ? `<div class="si"><span class="lab">${esc(m[1])}</span><p>${show(m[2])}</p></div>` : `<div class="si"><p>${show(l.replace(/^[-•]\s*/, ""))}</p></div>`;
+    return m ? `<div class="si"><span class="lab">${esc(m[1])}</span><p>${links(show(m[2]))}</p></div>` : `<div class="si"><p>${links(show(l.replace(/^[-•]\s*/, "")))}</p></div>`;
   }).join("");
 }
 function tabsOf(p){   // chỉ hiện tab có nội dung

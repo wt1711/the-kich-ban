@@ -124,6 +124,8 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .chip.shopee svg{color:#ee4d2d}
 .sum{margin-top:22px;color:var(--soft)}
 .sum .lead{font-size:18px;line-height:1.55;font-weight:400;margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badge{display:inline-flex;align-items:center;min-height:28px;padding:3px 11px;border-radius:99px;background:var(--wait-bg);color:var(--wait);font-size:13.5px;font-weight:500;line-height:1.35;text-decoration:none}
 .pts{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
 .pts li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;background:var(--panel);border-radius:var(--r-s);padding:14px 16px 14px 14px}
 .pn{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);color:var(--mute);display:grid;place-items:center;font-size:12.5px;font-weight:500;margin-top:1px}
@@ -399,6 +401,7 @@ function sumParse(t){
     const m = l.match(/^([^:]{1,32}):\s*(.+)$/), k = m ? norm(m[1]) : "", v = m ? m[2].trim() : l.replace(/^[-•]\s*/, "");
     if (/^cong dung/.test(k)) o.cong = v;
     else if (/^diem ban/.test(k)) o.pts.push(v);
+    else if (/^uy tin/.test(k)) o.ut = v;
     else if (/^thanh phan/.test(k)) o.tp = v;
     else if (/^hop voi|^phu hop|^cho ai/.test(k)) o.hop = v;
     else if (/^luu y/.test(k)) o.ly = v;
@@ -428,6 +431,9 @@ function joinPt(x){
   if (why) b += (b ? ", " : "") + "nhờ " + why;
   return pain ? `${pain} → ${b}` : b;
 }
+function utItems(v){   // "Uy tín: nhãn link; nhãn link" → [{label, url}]
+  return String(v || "").split(/\s*;\s*/).map(x => { const url = (x.match(/https:\/\/\S+/) || [])[0] || ""; return { url, label: x.replace(url, "").trim() }; }).filter(x => x.label);
+}
 function sumHtml(o){
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const pt = (v, i) => {
@@ -435,7 +441,9 @@ function sumHtml(o){
     return `<li><span class="pn">${i + 1}</span><div>${pain ? `<p class="pp">${esc(pain)}</p>` : ""}<p class="pb">${esc(cap(ben))}</p></div></li>`;
   };
   const fold = (lab, v) => v ? `<details class="fold"><summary>${lab}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="pills">${splitList(v).map(x => `<span>${esc(cap(x))}</span>`).join("")}</div></details>` : "";
+  const ut = utItems(o.ut);
   return (o.cong ? `<p class="lead">${esc(o.cong.replace(/\s*\(theo hãng\)\s*$/, ""))}</p>` : "")
+    + (ut.length ? `<div class="badges">${ut.map(x => x.url ? `<a class="badge" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>` : `<span class="badge">${esc(x.label)}</span>`).join("")}</div>` : "")
     + (o.pts.length ? `<ol class="pts">${o.pts.map(pt).join("")}</ol>` : "")
     + o.rest.map(([k, v]) => `<div class="si">${k ? `<span class="lab">${esc(k)}</span>` : ""}<p>${links(show(v))}</p></div>`).join("")
     + (o.tp || o.hop ? `<div class="folds">${fold("Thành phần chính", o.tp)}${fold("Hợp với", o.hop)}</div>` : "")
@@ -539,11 +547,11 @@ let editing = false, ED = null;
 const drafts = () => store("kb-draft", {});
 function setDraft(name, d){ const all = drafts(); if (d) all[name] = d; else delete all[name]; keep("kb-draft", all); }
 const hhmm = () => new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-const SUM_LAB = { cong: "Công dụng", tp: "Thành phần chính", hop: "Hợp với", ly: "Lưu ý", src: "Nguồn" };
+const SUM_LAB = { cong: "Công dụng", ut: "Uy tín", tp: "Thành phần chính", hop: "Hợp với", ly: "Lưu ý", src: "Nguồn" };
 function sumCompose(f, n, rest){   // ghép lại theo thứ tự cũ: Công dụng, Thành phần, Hợp với, Điểm bán…, Lưu ý, Nguồn
   const one = v => String(v || "").replace(/\s*\n\s*/g, " ").trim(), out = [];
   const add = (lab, v) => { v = one(v); if (v) out.push(`${lab}: ${v}`); };
-  add(SUM_LAB.cong, f.cong); add(SUM_LAB.tp, f.tp); add(SUM_LAB.hop, f.hop);
+  add(SUM_LAB.cong, f.cong); add(SUM_LAB.ut, f.ut); add(SUM_LAB.tp, f.tp); add(SUM_LAB.hop, f.hop);
   for (let i = 0; i < n; i++) add(`Điểm bán ${i + 1}`, f["db" + i]);
   rest.forEach(([k, v]) => out.push(k ? `${k}: ${v}` : v));
   add(SUM_LAB.ly, f.ly); add(SUM_LAB.src, f.src);
@@ -571,6 +579,7 @@ function edit(){
       <span class="ed-lab">Công dụng</span>${ta("cong", o.cong, "Một câu: sản phẩm làm gì (theo hãng)", "lead")}
       <ol class="pts">${pts.map((x, i) => `<li><span class="pn">${i + 1}</span><div class="ed-pt">${ta(`p${i}a`, x.pain, "Khách đau gì", "pp")}${ta(`p${i}b`, x.ben, "Sản phẩm giúp gì", "pb")}${ta(`p${i}c`, x.why, "Nhờ thành phần / công nghệ nào", "pw")}</div></li>`).join("")}</ol>
       ${o.rest.length ? `<p class="ed-note">Giữ nguyên ${o.rest.length} dòng khác trong ô Tóm tắt.</p>` : ""}
+      ${field("ut", SUM_LAB.ut, o.ut, "Giải thưởng / chứng nhận + link, cách nhau bằng dấu chấm phẩy")}
       ${field("tp", SUM_LAB.tp, o.tp, "Cách nhau bằng dấu phẩy")}
       ${field("hop", SUM_LAB.hop, o.hop, "Cách nhau bằng dấu phẩy")}
       ${field("ly", SUM_LAB.ly, o.ly, "Bỏ trống nếu không có")}
@@ -589,7 +598,7 @@ function edit(){
   if (ed.pending) edSave(ed); else edStatus(ed, "Gõ là tự lưu");
 }
 function edCollect(ed){
-  const v = k => $("e-" + k)?.value ?? "", f = { cong: v("cong"), tp: v("tp"), hop: v("hop"), ly: v("ly"), src: v("src") };
+  const v = k => $("e-" + k)?.value ?? "", f = { cong: v("cong"), ut: v("ut"), tp: v("tp"), hop: v("hop"), ly: v("ly"), src: v("src") };
   ed.pts.forEach((x, i) => { const y = { pain: v(`p${i}a`), ben: v(`p${i}b`), why: v(`p${i}c`) };
     f["db" + i] = y.pain === x.pain && y.ben === x.ben && y.why === x.why ? x.raw : joinPt(y); });
   return { tomtat: sumCompose(f, ed.pts.length, ed.rest), link: v("link").trim() };

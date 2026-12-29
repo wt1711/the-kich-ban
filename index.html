@@ -137,13 +137,25 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .fold[open] svg{transform:rotate(180deg)}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 14px}
 .pills span{padding:4px 11px;border-radius:99px;background:var(--panel);font-size:14px;line-height:1.45}
-.ed{display:grid;gap:14px;margin-top:16px}
-.ed label{display:grid;gap:6px}
-.ed label span{font-size:14px;color:var(--mute)}
-.ed textarea,.ed input{width:100%;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:var(--panel);border:1px solid transparent;border-radius:var(--r-s);padding:11px 14px;resize:none;overflow:hidden}
-.ed textarea:focus,.ed input:focus{outline:none;border-color:var(--mute)}
-.ed .key input{background:var(--wait-bg)}
-.ed-note{font-size:14px;color:var(--mute);margin:0}
+.inl{display:block;width:100%;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:3px 0 5px;margin:0;resize:none;overflow:hidden}
+.inl:focus{outline:none;border-bottom:1px solid var(--mute)}
+.inl::placeholder{color:var(--mute);opacity:.6}
+.inl.lead{font-size:18px;line-height:1.55}
+.inl.pp{font-size:14px;line-height:1.45;color:var(--mute)}
+.inl.pb{font-size:16.5px;line-height:1.5}
+.inl.pw{font-size:14px;line-height:1.45;color:var(--mute)}
+.ed-on .pts li{padding-top:10px;padding-bottom:10px}
+.ed-pt{display:grid;gap:4px}
+.ed-lab{display:block;font-size:13px;color:var(--mute);margin:0 0 2px}
+.ed-f{display:block;margin-top:18px}
+.ed-f .inl{font-size:15.5px;line-height:1.5}
+.ed-note{font-size:14px;color:var(--mute);margin:12px 0 0}
+.ed-box{background:var(--wait-bg);border-radius:var(--r-s);padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.45}
+.ed-box p{margin:0 0 10px}
+.ed-row{display:flex;gap:8px;flex-wrap:wrap}
+.ed-row input{flex:1;min-width:140px;height:40px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 14px}
+.ed-btn{height:40px;padding:0 16px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500}
+.ed-btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .ly{margin:16px 0 0;font-size:14px;color:var(--mute);line-height:1.55}
 .ly b{color:var(--soft);font-weight:500;margin-right:4px}
 .si{padding:12px 0;border-bottom:1px solid var(--line)}
@@ -307,7 +319,7 @@ function setBar(label, value, btn, act, small){   // thanh đáy ở màn một 
 const thumb = p => imgOk(p.anh) ? `<img src="${esc(small(p.anh))}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${esc(p.nhan || p.ten.slice(0, 2))}">` : esc(p.nhan || p.ten.slice(0, 2));
 
 function list(){
-  cur = null; editing = false; window.scrollTo(0, 0);
+  cur = null; edLeave(); window.scrollTo(0, 0);
   app.innerHTML = W(`<div class="top"><button class="circ" id="th"></button><h1>Chi chọn kỹ</h1><button class="circ" id="rl" aria-label="Tải lại">↻</button></div>
     <div class="hello"><h2>Thẻ kịch bản</h2></div>
     <input id="s" type="search" placeholder="Tìm món hoặc nhãn" value="${esc(q)}" aria-label="Tìm món" autocomplete="off">
@@ -390,7 +402,7 @@ function sumParse(t){
     else if (/^thanh phan/.test(k)) o.tp = v;
     else if (/^hop voi|^phu hop|^cho ai/.test(k)) o.hop = v;
     else if (/^luu y/.test(k)) o.ly = v;
-    else if (/^nguon/.test(k)) o.src.push(...(v.match(/https:\/\/[^\s<"'·]+/g) || []));
+    else if (/^nguon/.test(k)) { o.srcRaw = o.srcRaw ? o.srcRaw + " " + v : v; o.src.push(...(v.match(/https:\/\/[^\s<"'·]+/g) || [])); }
     else o.rest.push([m ? m[1] : "", v]);
   });
   return o;
@@ -406,11 +418,20 @@ function splitList(v){   // tách theo dấu phẩy/chấm phẩy, không tách 
   out.push(cur);
   return out.map(x => x.trim().replace(/\.$/, "")).filter(Boolean);
 }
+function splitPt(v){   // "khách đau → giúp gì, nhờ …" → 3 phần; thiếu phần nào thì để trống
+  const i = v.indexOf("→"), pain = i < 0 ? "" : v.slice(0, i).trim(), b = i < 0 ? v.trim() : v.slice(i + 1).trim();
+  const m = b.match(/^(.*?),\s*nhờ\s+(.+)$/);
+  return { pain, ben: m ? m[1] : b, why: m ? m[2] : "" };
+}
+function joinPt(x){
+  const pain = x.pain.trim(), why = x.why.trim(); let b = x.ben.trim();
+  if (why) b += (b ? ", " : "") + "nhờ " + why;
+  return pain ? `${pain} → ${b}` : b;
+}
 function sumHtml(o){
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const pt = (v, i) => {
-    const [pain, b] = v.includes("→") ? v.split(/\s*→\s*/, 2) : ["", v];
-    const ben = b.split(/,\s*nhờ\s+/)[0];   // phần "nhờ …" để trong Sheet, trang chỉ hiện ý chính
+    const { pain, ben } = splitPt(v);   // phần "nhờ …" để trong Sheet, trang chỉ hiện ý chính
     return `<li><span class="pn">${i + 1}</span><div>${pain ? `<p class="pp">${esc(pain)}</p>` : ""}<p class="pb">${esc(cap(ben))}</p></div></li>`;
   };
   const fold = (lab, v) => v ? `<details class="fold"><summary>${lab}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="pills">${splitList(v).map(x => `<span>${esc(cap(x))}</span>`).join("")}</div></details>` : "";
@@ -430,7 +451,7 @@ function tabsOf(p){   // chỉ hiện tab có nội dung
 }
 function render(){
   const p = cur, tabs = tabsOf(p);
-  editing = false;
+  edLeave();
   if (!tabs.some(([m]) => m === mode)) mode = tabs[0]?.[0] || "";
   const big = !mode || mode === "hoc";
   const hero = imgOk(p.anh) ? `<img src="${esc(p.anh)}" alt="${esc(p.ten)}" onerror="this.remove()">` : "";
@@ -453,7 +474,7 @@ function render(){
     <div id="pane"></div>`);
   $("bmd").onclick = () => { const on = toggleBm(p); const b = $("bmd"); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", (on ? "Bỏ lưu" : "Lưu") + " món này"); b.innerHTML = bmIcon(on); toast(on ? "Đã lưu món này" : "Đã bỏ lưu"); };
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
-  if (!mode) { setBar("", "", "Sửa", edit); return; }
+  if (!mode) { setBar("", "", drafts()[p.ten] ? "Sửa · chưa lưu" : "Sửa", edit); return; }
   ({ hoc, on, song })[mode]();
 }
 function hoc(){   // chỉ hiện phần đã điền
@@ -508,10 +529,16 @@ function song(){
 }
 
 /* ======================= Sửa ngay trên app =======================
-   Nút "Sửa" ở thanh đáy trang món. Chỉ sửa 2 cột: Tóm tắt và Link Shopee. Gửi tới Apps Script (doPost trong kichban.gs),
-   script kiểm mã sửa (Script properties › EDIT_KEY), tìm dòng theo tên món, và chỉ ghi khi ô trong Sheet vẫn đúng như lúc mở form
-   (ai đó vừa sửa trong Sheet thì báo, không ghi đè). Mã sửa lưu trong máy (khoá kb-key) sau lần đầu nhập đúng. */
-let editing = false;
+   Nút "Sửa" ở thanh đáy biến các ô trên trang món thành ô gõ. Gõ xong (ngừng gõ ~1 giây, hoặc rời ô) là tự lưu, không có nút Lưu.
+   Ghi vào ô Tóm tắt và Link Shopee qua doPost của Apps Script (apps-script/kichban.gs):
+   - mã sửa (Script properties › EDIT_KEY), nhập một lần, lưu trong máy (kb-key);
+   - chỉ ghi khi ô trong Sheet vẫn như lúc mở; khác thì hỏi giữ bản của mình hay lấy bản trong Sheet;
+   - bản chưa lưu được giữ trong máy (kb-draft) tới khi Sheet nhận: mất mạng, đóng app cũng không mất; mạng lỗi thì tự thử lại;
+   - ô nào không đụng tới thì giữ nguyên từng chữ như trong Sheet. */
+let editing = false, ED = null;
+const drafts = () => store("kb-draft", {});
+function setDraft(name, d){ const all = drafts(); if (d) all[name] = d; else delete all[name]; keep("kb-draft", all); }
+const hhmm = () => new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 const SUM_LAB = { cong: "Công dụng", tp: "Thành phần chính", hop: "Hợp với", ly: "Lưu ý", src: "Nguồn" };
 function sumCompose(f, n, rest){   // ghép lại theo thứ tự cũ: Công dụng, Thành phần, Hợp với, Điểm bán…, Lưu ý, Nguồn
   const one = v => String(v || "").replace(/\s*\n\s*/g, " ").trim(), out = [];
@@ -522,57 +549,117 @@ function sumCompose(f, n, rest){   // ghép lại theo thứ tự cũ: Công d�
   add(SUM_LAB.ly, f.ly); add(SUM_LAB.src, f.src);
   return out.join("\n");
 }
-function edit(){
-  const p = cur, o = has(p.tomtat) ? sumParse(p.tomtat) : { pts: [], rest: [], src: [] };
-  const snap = { tomtat: clean(p.tomtat), link: clean(p.link) }, n = Math.max(2, o.pts.length);
-  const f = [["cong", SUM_LAB.cong, o.cong, "Một câu: sản phẩm làm gì, thêm (theo hãng)"]];
-  for (let i = 0; i < n; i++) f.push(["db" + i, `Điểm bán ${i + 1}`, o.pts[i], "Khách đau → sản phẩm giúp gì, nhờ …"]);
-  f.push(["tp", SUM_LAB.tp, o.tp, "Cách nhau bằng dấu phẩy"], ["hop", SUM_LAB.hop, o.hop, "Cách nhau bằng dấu phẩy"],
-    ["ly", SUM_LAB.ly, o.ly, "Bỏ trống nếu không có"], ["src", SUM_LAB.src, o.src.join(" "), "Link https, cách nhau bằng dấu cách"], ["link", "Link Shopee", p.link, "Dán link sản phẩm trên Shopee"]);
-  const needKey = !store("kb-key", "");
-  editing = true; window.scrollTo(0, 0);
-  app.innerHTML = W(`<div class="top"><button class="circ" id="ex" aria-label="Huỷ sửa">✕</button><h1>Sửa món</h1><span></span></div>
-    <div class="name tight"><h2>${esc(p.ten)}</h2><span></span></div>
-    <form class="ed" id="ed" autocomplete="off">
-      ${needKey ? `<label class="key"><span>Mã sửa</span><input id="f-key" type="password" inputmode="text" placeholder="Mã Duc đặt trong Apps Script" required></label>` : ""}
-      ${f.map(([k, lab, v, ph]) => `<label><span>${lab}</span><textarea id="f-${k}" rows="1" placeholder="${esc(ph)}">${esc(v || "")}</textarea></label>`).join("")}
-      ${o.rest.length ? `<p class="ed-note">Giữ nguyên ${o.rest.length} dòng khác trong ô Tóm tắt.</p>` : ""}
-    </form>`);
-  const grow = t => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
-  app.querySelectorAll(".ed textarea").forEach(t => { grow(t); t.oninput = () => grow(t); t.onkeydown = e => { if (e.key === "Enter") e.preventDefault(); }; });
-  const leave = () => { editing = false; render(); };
-  $("ex").onclick = leave;
-  setBar("", "", "Lưu vào Sheet", async () => {
-    const val = k => $("f-" + k)?.value || "", key = needKey ? val("key").trim() : store("kb-key", "");
-    if (!key) { $("f-key")?.focus(); return toast("Nhập mã sửa trước"); }
-    const fv = Object.fromEntries(f.map(([k]) => [k, val(k)]));
-    const tomtat = sumCompose(fv, n, o.rest), link = fv.link.trim(), changes = {};
-    if (tomtat !== snap.tomtat) changes.tomtat = { old: snap.tomtat, value: tomtat };
-    if (link !== snap.link) changes.link = { old: snap.link, value: link };
-    if (!Object.keys(changes).length) { toast("Không có gì thay đổi"); return leave(); }
-    const go = $("go"); go.disabled = true; go.textContent = "Đang lưu…";
-    let j = null;
-    try {
-      const res = await fetch(LIVE_URL, { method: "POST", body: JSON.stringify({ key, name: p.ten, changes }) });   // text/plain: không cần preflight
-      try { j = JSON.parse(await res.text()); } catch { j = { ok: false, msg: "Apps Script chưa có phần ghi (doPost) hoặc chưa deploy bản mới" }; }
-    } catch { j = { ok: false, msg: "Không gửi được, kiểm tra mạng rồi bấm lại." }; }
-    if (j?.ok) {   // đã ghi: báo kể cả khi người dùng đã rời form
-      keep("kb-key", key); p.tomtat = tomtat; p.link = link; lastKey = "";
-      if (editing && cur === p) leave();
-      toast("Đã lưu vào Sheet");
-      return loadData(false);   // lấy lại bản trực tiếp cho chắc
-    }
-    if (!editing || cur !== p) return;
-    go.disabled = false; go.textContent = "Lưu vào Sheet";
-    if (j?.error === "key") {
-      keep("kb-key", ""); toast("Mã sửa không đúng");
-      if (!needKey) edit();
-    } else if (j?.error === "conflict") {
-      toast("Sheet vừa có người sửa món này. Đã tải bản mới, bạn sửa lại nhé");
-      editing = false; lastKey = ""; await loadData(false);
-    } else toast("Chưa lưu được: " + (j?.msg || j?.error || "lỗi lạ"));
-  });
+async function post(body){
+  try {
+    const res = await fetch(LIVE_URL, { method: "POST", body: JSON.stringify(body) });   // text/plain: không cần preflight
+    try { return JSON.parse(await res.text()); } catch { return { ok: false, error: "nopost", msg: "Apps Script chưa có phần ghi (doPost) hoặc chưa deploy bản mới" }; }
+  } catch { return { ok: false, error: "net", msg: "mất mạng" }; }
 }
+function edit(){
+  const p = cur, d = drafts()[p.ten];
+  const text = d ? d.tomtat : clean(p.tomtat), o = text ? sumParse(text) : { pts: [], rest: [], src: [] };
+  const n = Math.max(2, o.pts.length);
+  const pts = Array.from({ length: n }, (_, i) => ({ raw: o.pts[i] || "", ...splitPt(o.pts[i] || "") }));
+  const ed = ED = { p, name: p.ten, base: d ? d.base : { tomtat: clean(p.tomtat), link: clean(p.link) }, pts, rest: o.rest, pending: d ? { tomtat: d.tomtat, link: d.link } : null, busy: false, t: 0, savedAt: "" };
+  editing = true;
+  const ta = (id, v, ph, cls = "") => `<textarea id="e-${id}" class="inl ${cls}" rows="1" placeholder="${esc(ph)}">${esc(v || "")}</textarea>`;
+  const field = (id, lab, v, ph) => `<label class="ed-f"><span class="ed-lab">${lab}</span>${ta(id, v, ph)}</label>`;
+  app.innerHTML = W(`<div class="top"><span></span><h1>Đang sửa</h1><span></span></div>
+    <div class="name tight"><h2>${esc(p.ten)}</h2><span>${p.dung.length <= 12 ? esc(p.dung) : ""}</span></div>
+    <div id="ed-key"></div><div id="ed-conf"></div>
+    <section class="sum ed-on">
+      <span class="ed-lab">Công dụng</span>${ta("cong", o.cong, "Một câu: sản phẩm làm gì (theo hãng)", "lead")}
+      <ol class="pts">${pts.map((x, i) => `<li><span class="pn">${i + 1}</span><div class="ed-pt">${ta(`p${i}a`, x.pain, "Khách đau gì", "pp")}${ta(`p${i}b`, x.ben, "Sản phẩm giúp gì", "pb")}${ta(`p${i}c`, x.why, "Nhờ thành phần / công nghệ nào", "pw")}</div></li>`).join("")}</ol>
+      ${o.rest.length ? `<p class="ed-note">Giữ nguyên ${o.rest.length} dòng khác trong ô Tóm tắt.</p>` : ""}
+      ${field("tp", SUM_LAB.tp, o.tp, "Cách nhau bằng dấu phẩy")}
+      ${field("hop", SUM_LAB.hop, o.hop, "Cách nhau bằng dấu phẩy")}
+      ${field("ly", SUM_LAB.ly, o.ly, "Bỏ trống nếu không có")}
+      ${field("src", SUM_LAB.src, o.srcRaw, "Link https, cách nhau bằng dấu cách")}
+      ${field("link", "Link Shopee", d ? d.link : p.link, "Dán link sản phẩm trên Shopee")}
+    </section>`);
+  const grow = t => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+  app.querySelectorAll("textarea.inl").forEach(t => {
+    grow(t);
+    t.addEventListener("input", () => { grow(t); edChanged(ed); });
+    t.addEventListener("blur", () => edSave(ed));
+    t.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); t.blur(); } });   // mỗi ô một dòng trong Sheet
+  });
+  setBar("Tự lưu vào Sheet", "", "Xong", () => { edLeave(); render(); }, true);
+  if (!store("kb-key", "")) edKeyBanner(ed);
+  if (ed.pending) edSave(ed); else edStatus(ed, "Gõ là tự lưu");
+}
+function edCollect(ed){
+  const v = k => $("e-" + k)?.value ?? "", f = { cong: v("cong"), tp: v("tp"), hop: v("hop"), ly: v("ly"), src: v("src") };
+  ed.pts.forEach((x, i) => { const y = { pain: v(`p${i}a`), ben: v(`p${i}b`), why: v(`p${i}c`) };
+    f["db" + i] = y.pain === x.pain && y.ben === x.ben && y.why === x.why ? x.raw : joinPt(y); });
+  return { tomtat: sumCompose(f, ed.pts.length, ed.rest), link: v("link").trim() };
+}
+function edChanged(ed){
+  ed.pending = edCollect(ed);
+  setDraft(ed.name, { ...ed.pending, base: ed.base });
+  edStatus(ed, "Đang gõ…");
+  clearTimeout(ed.t); ed.t = setTimeout(() => edSave(ed), 1000);
+}
+function edStatus(ed, t){ if (ED !== ed) return; const s = barIn.querySelector("strong"); if (s) s.textContent = t; }
+function edLeave(){   // rời màn sửa: lưu nốt phần còn dở (chạy tiếp ở nền), cập nhật trang ngay theo bản vừa gõ
+  if (ED) {
+    const ed = ED; clearTimeout(ed.t);
+    if (ed.pending) { const p = DATA.find(x => x.ten === ed.name) || ed.p; p.tomtat = ed.pending.tomtat; p.link = ed.pending.link; }
+    ED = null; edSave(ed);
+  }
+  editing = false;
+}
+async function edSave(ed){
+  clearTimeout(ed.t);
+  if (ed.busy || !ed.pending || ed.conflict) return;
+  const now = ed.pending, changes = {};
+  if (now.tomtat !== ed.base.tomtat) changes.tomtat = { old: ed.base.tomtat, value: now.tomtat };
+  if (now.link !== ed.base.link) changes.link = { old: ed.base.link, value: now.link };
+  if (!Object.keys(changes).length) { setDraft(ed.name, null); return edStatus(ed, ed.savedAt ? "Đã lưu " + ed.savedAt : "Gõ là tự lưu"); }
+  const key = store("kb-key", "");
+  if (!key) return edStatus(ed, "Chưa lưu · cần mã sửa");
+  ed.busy = true; edStatus(ed, "Đang lưu…");
+  const j = await post({ key, name: ed.name, changes });
+  ed.busy = false;
+  const live = ED === ed;
+  if (j?.ok) {
+    ed.base = now; ed.savedAt = hhmm(); lastKey = "";
+    const p = DATA.find(x => x.ten === ed.name) || ed.p; p.tomtat = now.tomtat; p.link = now.link;
+    if (ed.pending !== now) return edSave(ed);   // gõ thêm trong lúc đang lưu
+    setDraft(ed.name, null); edStatus(ed, "Đã lưu " + ed.savedAt);
+    if (!live) { toast("Đã lưu vào Sheet"); const go = $("go"); if (go && !editing && cur?.ten === ed.name && /^Sửa/.test(go.textContent)) go.textContent = "Sửa"; }
+    return;
+  }
+  if (j?.error === "key") { keep("kb-key", ""); edStatus(ed, "Chưa lưu · mã sửa không đúng"); return live ? edKeyBanner(ed) : toast("Mã sửa không đúng, bản sửa vẫn giữ trong máy"); }
+  if (j?.error === "conflict") { ed.conflict = j.current || {}; edStatus(ed, "Chưa lưu · Sheet vừa đổi"); return live ? edConflict(ed) : toast("Món này vừa đổi trong Sheet, bản sửa vẫn giữ trong máy"); }
+  edStatus(ed, "Chưa lưu · " + (j?.msg || j?.error || "lỗi lạ"));
+  if (live && (j?.error === "net" || j?.error === "busy")) ed.t = setTimeout(() => edSave(ed), 5000);   // tự thử lại
+  else if (!live) toast("Chưa lưu được, bản sửa vẫn giữ trong máy");
+}
+function edKeyBanner(ed){
+  const box = $("ed-key"); if (!box || ED !== ed) return;
+  box.innerHTML = `<div class="ed-box"><p>Nhập mã sửa một lần để lưu lên Sheet. Máy sẽ nhớ.</p><div class="ed-row"><input id="e-key" type="password" placeholder="Mã sửa" autocomplete="off"><button class="ed-btn" id="e-keyok">Mở khoá</button></div></div>`;
+  $("e-keyok").onclick = async () => {
+    const key = $("e-key").value.trim(); if (!key) return $("e-key").focus();
+    $("e-keyok").disabled = true;
+    const j = await post({ key, name: ed.name, changes: {} });
+    if (ED !== ed) return;
+    $("e-keyok").disabled = false;
+    if (j?.ok) { keep("kb-key", key); box.innerHTML = ""; toast("Đã mở khoá"); edSave(ed); }
+    else toast(j?.error === "key" ? "Mã sửa không đúng" : "Chưa kiểm được mã: " + (j?.msg || j?.error));
+  };
+}
+function edConflict(ed){
+  const box = $("ed-conf"); if (!box || ED !== ed) return;
+  box.innerHTML = `<div class="ed-box"><p><b>Món này vừa được sửa trong Sheet</b> (có thể từ máy khác). Giữ bản nào?</p><div class="ed-row"><button class="ed-btn" id="e-mine">Giữ bản của mình</button><button class="ed-btn ghost" id="e-theirs">Lấy bản trong Sheet</button></div></div>`;
+  const cur2 = { tomtat: clean(ed.conflict.tomtat ?? ed.base.tomtat), link: clean(ed.conflict.link ?? ed.base.link) };
+  $("e-mine").onclick = () => { ed.base = cur2; ed.conflict = null; box.innerHTML = ""; edSave(ed); };
+  $("e-theirs").onclick = () => { const p = DATA.find(x => x.ten === ed.name) || ed.p; p.tomtat = cur2.tomtat; p.link = cur2.link; setDraft(ed.name, null); ED = null; lastKey = ""; edit(); };
+}
+addEventListener("online", () => { if (ED) edSave(ED); });
+document.addEventListener("visibilitychange", () => {   // quay lại app: lấy bản mới nhất (đang sửa thì thôi)
+  if (document.visibilityState === "visible" && !editing && !mcp && lastKey) loadData(false);
+});
 
 /* ======================= Tải dữ liệu ======================= */
 let mcp = null;

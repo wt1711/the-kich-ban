@@ -2,7 +2,7 @@
    - Trang, manifest, dữ liệu (Sheet và CSV dự phòng): lấy mạng trước, mất mạng thì dùng bản đã lưu.
    - Ảnh, icon, font: dùng bản đã lưu trước (ít đổi).
    Đổi V khi muốn xoá sạch bản lưu cũ. */
-const V = "kb-v8";
+const V = "kb-v9";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "data/kich-ban.csv", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {

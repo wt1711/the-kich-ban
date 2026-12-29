@@ -1,6 +1,6 @@
 /* Apps Script của tab "Kịch bản" (Sheet › Extensions › Apps Script › kichban).
    - doGet: trả cả tab dạng JSON để trang đọc bản trực tiếp.
-   - doPost: nhận chỉnh sửa từ nút "Sửa" trên trang và ghi vào Sheet.
+   - doPost: nhận chỉnh sửa từ chế độ Sửa trên trang (tự lưu khi gõ) và ghi vào Sheet. Gửi changes rỗng = chỉ kiểm mã sửa.
      • Phải đúng mã sửa: Project Settings › Script properties › EDIT_KEY.
      • Chỉ ghi 2 cột: Tóm tắt và Link Shopee. Không ghi ô có công thức.
      • Tìm dòng theo tên món (cột Món, phải duy nhất).
@@ -48,7 +48,7 @@ function doPost(e) {
       if (c < 0) return json_({ ok: false, error: 'nocol', msg: 'Không thấy cột ' + alias[0] });
       const cell = sh.getRange(r + 1, c + 1);
       if (cell.getFormula()) return json_({ ok: false, error: 'formula', msg: 'Ô này là công thức, sửa trong Sheet' });
-      if (clean_(values[r][c]) !== clean_(changes[field].old)) return json_({ ok: false, error: 'conflict', field: field, current: values[r][c] });
+      if (clean_(values[r][c]) !== clean_(changes[field].old)) return json_({ ok: false, error: 'conflict', field: field, current: currentOf_(head, values[r]) });
       let v = String(changes[field].value == null ? '' : changes[field].value);
       if (v.length > MAX_LEN) return json_({ ok: false, error: 'long', msg: 'Nội dung dài quá ' + MAX_LEN + ' ký tự' });
       if (/^=/.test(v)) v = "'" + v;   // không cho thành công thức
@@ -61,6 +61,11 @@ function doPost(e) {
   }
 }
 
+function currentOf_(head, row) {   // giá trị hiện tại của các cột sửa được, để trang hỏi "giữ bản nào"
+  const cur = {};
+  for (const f in EDITABLE) { const c = head.findIndex(h => EDITABLE[f].some(a => h.indexOf(a) === 0)); if (c >= 0) cur[f] = row[c]; }
+  return cur;
+}
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
